@@ -154,19 +154,16 @@
                     <h2 class="text-xl font-bold text-gray-800" id="resultsHeader">Resultados</h2>
                     <p class="text-xs text-gray-500" id="resultsSubheader"></p>
                 </div>
-                <button onclick="toggleJsonView()" class="text-sm bg-gray-200 hover:bg-gray-300 font-medium px-3 py-1.5 rounded-lg text-gray-700">
-                    Ver JSON
-                </button>
             </div>
             <div id="validationSummary" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
             <div id="generatorMessage" class="hidden bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
-            <pre id="jsonPreview" class="hidden bg-gray-900 text-green-400 p-4 rounded-lg overflow-x-auto text-xs font-mono max-h-96"></pre>
             <div id="tablesContainer" class="space-y-8"></div>
         </div>
     </div>
 
     <script>
-        let materiasSet = new Set(['IL355', 'CC100']);
+        // Arranca vacío: el alumno elige sus materias (antes venían dos de prueba).
+        let materiasSet = new Set();
         let rawData = null;
         const horaInicioInput = document.getElementById('horaInicio');
         const horaFinInput = document.getElementById('horaFin');
@@ -347,7 +344,6 @@
                 renderValidationSummary(rawData.validacion || {});
                 renderGeneratedSchedules(rawData);
 
-                document.getElementById('jsonPreview').textContent = JSON.stringify(rawData, null, 2);
                 resultsContainer.classList.remove('hidden');
             } catch (err) {
                 alert('⚠️ Error en la consulta: ' + err.message);
@@ -600,10 +596,6 @@
             content.appendChild(legend);
             details.appendChild(content);
             return details;
-        }
-
-        function toggleJsonView() {
-            document.getElementById('jsonPreview').classList.toggle('hidden');
         }
     </script>
 </body>
