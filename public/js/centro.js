@@ -26,4 +26,8 @@ function actualizarCentro() {
 
 // Este script se carga al final del <body>, así que el <select> ya existe.
 document.getElementById('centro').addEventListener('change', actualizarCentro);
+
+// Igual que con el ciclo: otro centro tiene otra oferta y otros profesores, así que se
+// vuelven a pedir. (cargarProfesores está en index.html y ya existe cuando ocurre el cambio.)
+document.getElementById('centro').addEventListener('change', () => cargarProfesores());
 actualizarCentro();

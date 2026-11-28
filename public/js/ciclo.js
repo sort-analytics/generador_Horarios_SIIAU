@@ -49,6 +49,11 @@ function aplicarCicloAutomatico() {
     };
     actualizarResumen();
     select.addEventListener('change', actualizarResumen);
+
+    // Los profesores dependen del ciclo: al cambiarlo hay que volver a pedirlos, si no
+    // las listas mostrarían profesores de otro ciclo. cargarProfesores está en index.html;
+    // aún no existe cuando corre este archivo, pero sí cuando el alumno cambia el selector.
+    select.addEventListener('change', () => cargarProfesores());
 }
 
 // Este script se carga al final del <body>, así que el <select> ya existe.
