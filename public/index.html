@@ -30,10 +30,15 @@
         <div class="bg-white p-6 rounded-lg shadow-md mb-8">
             <form id="siiauForm" class="space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1">Ciclo Lectivo</label>
+                    <!-- El ciclo lo elige js/ciclo.js por la fecha; el selector queda plegado
+                         por si la oferta del ciclo nuevo aún no existe o se busca verano. -->
+                    <details>
+                        <summary class="cursor-pointer text-sm font-semibold text-gray-700 py-2">
+                            Opciones avanzadas · Ciclo: <span id="cicloResumen">automático</span>
+                        </summary>
+                        <label for="ciclo" class="block text-sm font-semibold text-gray-700 mb-1 mt-2">Ciclo Lectivo</label>
                         <select id="ciclo" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none border-gray-300">
-                            <option value="202620" selected>202620 - Calendario 26 B</option>
+                            <option value="202620">202620 - Calendario 26 B</option>
                             <option value="202710">202710 - Calendario 27 A</option>
                             <option value="202680">202680 - Ciclo de Verano 2026</option>
                             <option value="202610">202610 - Calendario 26 A</option>
@@ -41,7 +46,8 @@
                             <option value="202520">202520 - Calendario 25 B</option>
                             <option value="202510">202510 - Calendario 25 A</option>
                         </select>
-                    </div>
+                        <p class="text-xs text-gray-500 mt-1">Cámbialo solo si aún no hay oferta del ciclo nuevo o buscas verano.</p>
+                    </details>
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1">Centro Universitario (CUP)</label>
                         <select id="centro" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none border-gray-300">
@@ -161,6 +167,7 @@
         </div>
     </div>
 
+    <script src="js/ciclo.js"></script>
     <script>
         // Arranca vacío: el alumno elige sus materias (antes venían dos de prueba).
         let materiasSet = new Set();
