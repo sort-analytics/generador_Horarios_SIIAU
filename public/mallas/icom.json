@@ -1,0 +1,547 @@
+{
+  "carrera": "ICOM",
+  "nombre": "Ingeniería en Computación",
+  "centro": "D",
+  "plan": "2021",
+  "fuente": "Copia física de la malla curricular de CUCEI (transcrita a mano)",
+  "creditos_totales": 394,
+  "areas": {
+    "diseno_software": "Diseño de Software",
+    "algoritmos": "Algoritmos de Computación",
+    "arquitectura": "Organización y Arquitectura de Computadoras",
+    "redes": "Redes de Computadoras"
+  },
+  "perfiles": {
+    "inicial": "Competencias perfil inicial",
+    "intermedio": "Competencias perfil intermedio",
+    "egreso": "Competencias perfil egreso",
+    "laboratorio": "Laboratorios abiertos"
+  },
+  "materias": [
+    {
+      "clave": "I5288",
+      "nombre": "Fundamentos de la Programación",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 8,
+      "area": "diseno_software",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "I5247",
+      "nombre": "Lógica Matemática",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IG738",
+      "nombre": "Precálculo",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL340",
+      "nombre": "Fundamentos de Física",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 8,
+      "area": "arquitectura",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL342",
+      "nombre": "Introducción a la Ingeniería",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 8,
+      "area": null,
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL341",
+      "nombre": "Ética y Legislación",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 8,
+      "area": null,
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL352",
+      "nombre": "Programación Estructurada",
+      "semestre": 2,
+      "horas": 120,
+      "creditos": 10,
+      "area": "diseno_software",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL345",
+      "nombre": "Matemáticas Discretas",
+      "semestre": 2,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL344",
+      "nombre": "Cálculo Diferencial e Integral",
+      "semestre": 2,
+      "horas": 100,
+      "creditos": 9,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL343",
+      "nombre": "Mecánica",
+      "semestre": 2,
+      "horas": 80,
+      "creditos": 8,
+      "area": "arquitectura",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL353",
+      "nombre": "Administración de Proyectos Tecnológicos",
+      "semestre": 2,
+      "horas": 80,
+      "creditos": 8,
+      "area": null,
+      "perfil": "inicial"
+    },
+    {
+      "clave": "LT251",
+      "nombre": "Expresión Oral y Escrita",
+      "semestre": 2,
+      "horas": 60,
+      "creditos": 6,
+      "area": null,
+      "perfil": null
+    },
+    {
+      "clave": "I5289",
+      "nombre": "Programación Orientada a Objetos",
+      "semestre": 3,
+      "horas": 80,
+      "creditos": 8,
+      "area": "diseno_software",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IB056",
+      "nombre": "Álgebra Lineal",
+      "semestre": 3,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL347",
+      "nombre": "Ecuaciones Diferenciales",
+      "semestre": 3,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL346",
+      "nombre": "Circuitos Electrónicos y Electromagnetismo",
+      "semestre": 3,
+      "horas": 80,
+      "creditos": 8,
+      "area": "arquitectura",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL363",
+      "nombre": "Sistemas Digitales",
+      "semestre": 3,
+      "horas": 80,
+      "creditos": 8,
+      "area": "arquitectura",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL350",
+      "nombre": "Liderazgo y Emprendimiento",
+      "semestre": 3,
+      "horas": 80,
+      "creditos": 7,
+      "area": null,
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL354",
+      "nombre": "Estructura de Datos",
+      "semestre": 4,
+      "horas": 120,
+      "creditos": 10,
+      "area": "diseno_software",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IB067",
+      "nombre": "Probabilidad y Estadística",
+      "semestre": 4,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL348",
+      "nombre": "Métodos Numéricos",
+      "semestre": 4,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL365",
+      "nombre": "Arquitectura de Computadoras",
+      "semestre": 4,
+      "horas": 80,
+      "creditos": 8,
+      "area": "arquitectura",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL361",
+      "nombre": "Fundamentos de Inteligencia Artificial",
+      "semestre": 4,
+      "horas": 80,
+      "creditos": 8,
+      "area": null,
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL349",
+      "nombre": "Administración",
+      "semestre": 4,
+      "horas": 80,
+      "creditos": 8,
+      "area": null,
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL355",
+      "nombre": "Análisis de Algoritmos",
+      "semestre": 5,
+      "horas": 80,
+      "creditos": 8,
+      "area": "diseno_software",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL367",
+      "nombre": "Interacción Humano Computadora",
+      "semestre": 5,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL366",
+      "nombre": "Sistemas Operativos",
+      "semestre": 5,
+      "horas": 120,
+      "creditos": 10,
+      "area": "arquitectura",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL362",
+      "nombre": "Programación para Internet",
+      "semestre": 5,
+      "horas": 80,
+      "creditos": 7,
+      "area": "diseno_software",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL364",
+      "nombre": "Redes de Computadoras",
+      "semestre": 5,
+      "horas": 80,
+      "creditos": 8,
+      "area": "redes",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL369",
+      "nombre": "Seminario de Integración Protocolo",
+      "semestre": 5,
+      "horas": 40,
+      "creditos": 4,
+      "area": null,
+      "perfil": "inicial"
+    },
+    {
+      "clave": "IL351",
+      "nombre": "Innovación Tecnológica",
+      "semestre": 6,
+      "horas": 80,
+      "creditos": 8,
+      "area": null,
+      "perfil": "egreso"
+    },
+    {
+      "clave": "IL356",
+      "nombre": "Bases de Datos",
+      "semestre": 6,
+      "horas": 120,
+      "creditos": 10,
+      "area": "diseno_software",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL358",
+      "nombre": "Programación de Bajo Nivel",
+      "semestre": 6,
+      "horas": 80,
+      "creditos": 8,
+      "area": "arquitectura",
+      "perfil": "egreso"
+    },
+    {
+      "clave": "IL357",
+      "nombre": "Teoría de la Computación",
+      "semestre": 7,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL370",
+      "nombre": "Seminario de Integración Desarrollo",
+      "semestre": 7,
+      "horas": 60,
+      "creditos": 6,
+      "area": null,
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL372",
+      "nombre": "Laboratorio Abierto: Diseño",
+      "semestre": 7,
+      "horas": 80,
+      "creditos": 7,
+      "area": null,
+      "perfil": "laboratorio"
+    },
+    {
+      "clave": "CB224",
+      "nombre": "Ingeniería de Software",
+      "semestre": 7,
+      "horas": 80,
+      "creditos": 8,
+      "area": "diseno_software",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL359",
+      "nombre": "Compiladores",
+      "semestre": 8,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "intermedio"
+    },
+    {
+      "clave": "IL368",
+      "nombre": "Seguridad en la Información",
+      "semestre": 8,
+      "horas": 80,
+      "creditos": 8,
+      "area": "diseno_software",
+      "perfil": "egreso"
+    },
+    {
+      "clave": "IL373",
+      "nombre": "Laboratorio Abierto: Construcción",
+      "semestre": 8,
+      "horas": 80,
+      "creditos": 7,
+      "area": null,
+      "perfil": "laboratorio"
+    },
+    {
+      "clave": "IL360",
+      "nombre": "Programación Paralela y Concurrente",
+      "semestre": 9,
+      "horas": 80,
+      "creditos": 8,
+      "area": "algoritmos",
+      "perfil": "egreso"
+    },
+    {
+      "clave": "IL371",
+      "nombre": "Seminario de Integración Comunicación",
+      "semestre": 9,
+      "horas": 40,
+      "creditos": 4,
+      "area": null,
+      "perfil": "egreso"
+    },
+    {
+      "clave": "IL374",
+      "nombre": "Laboratorio Abierto: Construcción",
+      "semestre": 9,
+      "horas": 80,
+      "creditos": 7,
+      "area": null,
+      "perfil": "laboratorio",
+      "nota": "En la copia física dice 'Construcción', igual que IL373. Probablemente es 'Pruebas'; confirmar en SIIAU."
+    }
+  ],
+  "modulos": {
+    "nota": "Se cursan 2 módulos (3 UA cada uno) entre 6.º y 9.º semestre. La malla no trae sus claves; hay que buscarlas en la oferta de SIIAU.",
+    "opciones": [
+      {
+        "numero": 1,
+        "nombre": "Redes de computadoras",
+        "materias": [
+          {
+            "clave": null,
+            "nombre": "Administración de redes",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Programación de aplicaciones de redes",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Interconexión de redes",
+            "horas": 80,
+            "creditos": 8
+          }
+        ]
+      },
+      {
+        "numero": 2,
+        "nombre": "Software de sistemas",
+        "materias": [
+          {
+            "clave": null,
+            "nombre": "Programación paralela y en tiempo real",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Programación de sistemas embebidos",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Programación de sistemas avanzados",
+            "horas": 80,
+            "creditos": 8
+          }
+        ]
+      },
+      {
+        "numero": 3,
+        "nombre": "Cómputo evolutivo",
+        "materias": [
+          {
+            "clave": null,
+            "nombre": "Aprendizaje máquina",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Algoritmos metaheurísticos",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Redes neuronales artificiales y aprendizaje profundo",
+            "horas": 80,
+            "creditos": 8
+          }
+        ]
+      },
+      {
+        "numero": 4,
+        "nombre": "Desarrollo de videojuegos",
+        "materias": [
+          {
+            "clave": null,
+            "nombre": "Diseño de videojuegos",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Programación de gráficos 3D",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Videojuegos en red",
+            "horas": 80,
+            "creditos": 8
+          }
+        ]
+      },
+      {
+        "numero": 5,
+        "nombre": "Tecnologías emergentes",
+        "materias": [
+          {
+            "clave": null,
+            "nombre": "Tecnologías emergentes 1",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Tecnologías emergentes 2",
+            "horas": 80,
+            "creditos": 8
+          },
+          {
+            "clave": null,
+            "nombre": "Tecnologías emergentes 3",
+            "horas": 80,
+            "creditos": 8
+          }
+        ]
+      }
+    ]
+  },
+  "actividades": [
+    {
+      "nombre": "Formación Integral",
+      "creditos": 4,
+      "semestre": 5
+    },
+    {
+      "nombre": "Prácticas Profesionales",
+      "creditos": 6,
+      "semestre": 8
+    }
+  ]
+}
