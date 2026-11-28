@@ -1,0 +1,149 @@
+/* ==========================================================================
+   tema.css — estilos propios del frontend (el domingo se completa con el diseño B).
+   Va en archivo aparte para no crecer el <style> de index.html (evita conflictos).
+   Paleta: marino #1F3A5F · vino #7A1F2B · verde #2F5D46 · mostaza #D4A017 · texto #1B2433
+   ========================================================================== */
+
+:root {
+    --marino: #1F3A5F;
+    --vino: #7A1F2B;
+    --verde: #2F5D46;
+    --mostaza: #D4A017;
+    --texto: #1B2433;
+    --texto-suave: #4B5563;   /* 7:1 o más sobre los fondos claros de abajo */
+    --borde: #DDE3EC;
+
+    /* Fondo por perfil: tonos muy claros de la paleta para que el texto oscuro
+       tenga contraste alto (más de 12:1 con --texto). */
+    --perfil-inicial: #E3EAF3;
+    --perfil-intermedio: #E2EEE7;
+    --perfil-egreso: #F3E1E3;
+    --perfil-laboratorio: #F8EDC9;
+    --perfil-ninguno: #ECEEF1;    /* LT251: la malla impresa no le asigna perfil */
+}
+
+/* ---------- Malla curricular ---------- */
+
+/* En celular la malla no se encoge: se desplaza horizontal dentro de su caja,
+   así cada materia conserva un tamaño legible y tocable. */
+.malla-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.5rem;
+}
+
+.malla-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(132px, 1fr));
+    gap: 0.5rem;
+    min-width: calc(9 * 132px + 8 * 0.5rem);
+}
+
+.malla-columna {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.malla-semestre {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--marino);
+    padding: 0.35rem 0;
+    border-bottom: 2px solid var(--marino);
+}
+
+/* Cada materia es un <button>. El estado "elegida" sale de aria-pressed: así el
+   mismo atributo que leen los lectores de pantalla es el que pinta el botón. */
+.malla-materia {
+    min-height: 44px;                 /* objetivo táctil mínimo */
+    text-align: left;
+    padding: 0.4rem 0.5rem 0.4rem 0.65rem;
+    border: 1px solid var(--borde);
+    border-left: 6px solid transparent;   /* franja de área; transparente si no tiene */
+    border-radius: 10px;
+    color: var(--texto);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.malla-materia:hover { filter: brightness(0.97); }
+
+.malla-materia:focus-visible {
+    outline: 3px solid var(--mostaza);
+    outline-offset: 2px;
+}
+
+.malla-materia .malla-nombre { display: block; font-weight: 600; }
+.malla-materia .malla-datos  { display: block; margin-top: 0.15rem; color: var(--texto-suave); font-family: ui-monospace, monospace; }
+
+/* Elegida: fondo marino y texto blanco (contraste 11:1), con palomita. La franja
+   de área se conserva para no perder esa información. */
+.malla-materia[aria-pressed="true"] {
+    background-color: var(--marino);
+    color: #fff;
+}
+.malla-materia[aria-pressed="true"] .malla-datos { color: #E3EAF3; }
+/* La palomita es solo visual: el lector de pantalla ya anuncia "presionado" por aria-pressed.
+   La 2.ª línea le da texto alternativo vacío; un navegador que no la entienda usa la 1.ª. */
+.malla-materia[aria-pressed="true"] .malla-nombre::before { content: "✓ "; content: "✓ " / ""; }
+
+/* Fondos por perfil */
+.perfil-inicial     { background-color: var(--perfil-inicial); }
+.perfil-intermedio  { background-color: var(--perfil-intermedio); }
+.perfil-egreso      { background-color: var(--perfil-egreso); }
+.perfil-laboratorio { background-color: var(--perfil-laboratorio); }
+.perfil-ninguno     { background-color: var(--perfil-ninguno); }
+
+/* Franja izquierda por área */
+.area-diseno_software { border-left-color: var(--marino); }
+.area-algoritmos      { border-left-color: var(--vino); }
+.area-arquitectura    { border-left-color: var(--verde); }
+.area-redes           { border-left-color: var(--mostaza); }
+
+/* Actividades (Formación Integral, Prácticas): no son materias ni se inscriben,
+   por eso no son botones y se ven distintas: borde punteado y fondo blanco. */
+.malla-actividad {
+    min-height: 44px;
+    padding: 0.4rem 0.5rem;
+    border: 1px dashed var(--texto-suave);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--texto-suave);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    font-style: italic;
+}
+.malla-actividad strong { display: block; color: var(--texto); font-style: normal; }
+
+/* Módulos: ocupan las columnas de 6.º a 9.º, como en la malla impresa. */
+.malla-modulos {
+    grid-column: 6 / -1;
+    border: 1px dashed var(--texto-suave);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    background: #fff;
+    font-size: 0.75rem;
+    color: var(--texto);
+}
+.malla-modulos ul { margin-top: 0.35rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.35rem 0.75rem; }
+.malla-modulos li span { display: block; color: var(--texto-suave); }
+
+/* Leyenda */
+.malla-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.75rem;
+    color: var(--texto);
+}
+.malla-leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.leyenda-fondo  { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--borde); }
+/* La franja de la leyenda reusa las clases .area-* (que solo ponen border-left-color),
+   por eso se dibuja como borde izquierdo y no con background. */
+.leyenda-franja { width: 0; height: 16px; border-left-width: 6px; border-left-style: solid; border-radius: 2px; }
+.leyenda-actividad { width: 14px; height: 14px; border-radius: 4px; border: 1px dashed var(--texto-suave); background: #fff; }
