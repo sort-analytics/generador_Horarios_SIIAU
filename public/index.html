@@ -96,11 +96,15 @@
                     </div>
                 </div>
 
-                <section class="border-t pt-5 space-y-4" aria-labelledby="preferencesTitle">
-                    <div>
-                        <h2 id="preferencesTitle" class="text-lg font-bold text-gray-800">Disponibilidad y preferencias</h2>
-                        <p class="text-xs text-gray-500">Los horarios se filtrarán con estos criterios y se ordenarán para favorecer jornadas compactas.</p>
-                    </div>
+                <!-- Plegado: casi nadie cambia los valores por defecto. El resumen (lo llena
+                     js/preferencias.js) muestra lo que se va a usar sin tener que abrirlo. -->
+                <details id="preferencias" class="border-t pt-5">
+                    <summary class="cursor-pointer py-2">
+                        <h2 id="preferencesTitle" class="inline text-lg font-bold text-gray-800">Disponibilidad y preferencias</h2>
+                        <span id="preferenciasResumen" class="block text-sm text-gray-600 mt-1">Todos los días · 07:00–21:00 · 20 horarios · Sin preferencias de profesores</span>
+                    </summary>
+                    <div class="space-y-4 mt-3">
+                    <p class="text-xs text-gray-500">Los horarios se filtrarán con estos criterios y se ordenarán para favorecer jornadas compactas.</p>
                     <fieldset>
                         <legend class="block text-sm font-semibold text-gray-700 mb-2">Días en los que puedes asistir</legend>
                         <div class="flex flex-wrap gap-x-5 gap-y-2">
@@ -146,7 +150,8 @@
                         </div>
                     </div>
                     <p class="text-xs text-gray-500 mt-1">Haz clic directamente sobre los profesores para seleccionarlos.</p>
-                </section>
+                    </div>
+                </details>
 
                 <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg transition duration-200 shadow text-base">
                     Generar horarios sin empalmes
@@ -174,6 +179,7 @@
 
     <script src="js/ciclo.js"></script>
     <script src="js/centro.js"></script>
+    <script src="js/preferencias.js"></script>
     <script>
         // Arranca vacío: el alumno elige sus materias (antes venían dos de prueba).
         let materiasSet = new Set();
