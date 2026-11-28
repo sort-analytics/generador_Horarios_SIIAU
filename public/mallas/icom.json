@@ -73,6 +73,15 @@
       "perfil": "inicial"
     },
     {
+      "clave": "V2455",
+      "nombre": "Análisis de Problemas Globales del Siglo XXI",
+      "semestre": 1,
+      "horas": 80,
+      "creditos": 0,
+      "area": null,
+      "perfil": null
+    },
+    {
       "clave": "IL352",
       "nombre": "Programación Estructurada",
       "semestre": 2,
@@ -398,13 +407,12 @@
     },
     {
       "clave": "IL374",
-      "nombre": "Laboratorio Abierto: Construcción",
+      "nombre": "Laboratorio Abierto: Pruebas",
       "semestre": 9,
       "horas": 80,
       "creditos": 7,
       "area": null,
-      "perfil": "laboratorio",
-      "nota": "En la copia física dice 'Construcción', igual que IL373. Probablemente es 'Pruebas'; confirmar en SIIAU."
+      "perfil": "laboratorio"
     }
   ],
   "modulos": {
