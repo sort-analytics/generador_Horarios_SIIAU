@@ -1,0 +1,29 @@
+// Centro universitario: el selector está en "Opciones avanzadas" con CUCEI ("D") elegido.
+// Este archivo solo mantiene al día el resumen y avisa cuando la malla no aplica.
+
+// La malla curricular que mostramos es del plan de CUCEI.
+const CENTRO_DE_LA_MALLA = 'D';
+
+// Nombre corto para el resumen, sacado del texto de la opción:
+//   "D - C.U. DE CS. EXACTAS E ING. (CUCEI)" → "CUCEI"   (si trae siglas entre paréntesis)
+//   "3 - C. U. DE TLAJOMULCO"                → "C. U. DE TLAJOMULCO"   (si no, lo que va tras " - ")
+function nombreCortoCentro(textoOpcion) {
+    const siglas = textoOpcion.match(/\(([^)]+)\)\s*$/);
+    if (siglas) return siglas[1];
+    return textoOpcion.split(' - ').slice(1).join(' - ').trim();
+}
+
+function actualizarCentro() {
+    const select = document.getElementById('centro');
+    const opcion = select.options[select.selectedIndex];
+
+    document.getElementById('centroResumen').textContent = nombreCortoCentro(opcion.textContent);
+
+    // Fuera de CUCEI la malla no corresponde: se muestra el aviso para agregar por clave.
+    const esOtroCentro = select.value !== CENTRO_DE_LA_MALLA;
+    document.getElementById('avisoCentro').classList.toggle('hidden', !esOtroCentro);
+}
+
+// Este script se carga al final del <body>, así que el <select> ya existe.
+document.getElementById('centro').addEventListener('change', actualizarCentro);
+actualizarCentro();
