@@ -107,6 +107,8 @@
                     <div id="chipsContainer" class="flex flex-wrap gap-2 p-3 bg-gray-50 border border-dashed rounded-lg min-h-[52px] items-center">
                         <span class="text-xs text-gray-400 italic" id="emptyNotice">No hay materias agregadas aún.</span>
                     </div>
+                    <!-- Lo llena js/malla.js: "3 de 10 materias" o aviso si se pasa del límite. -->
+                    <p id="contadorMaterias" class="contador-materias" role="status"></p>
                 </div>
 
                 <!-- Plegado: casi nadie cambia los valores por defecto. El resumen (lo llena

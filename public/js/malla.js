@@ -12,8 +12,16 @@ const MALLA_URL = 'mallas/icom.json';   // el selector de carrera (commit aparte
 // es un SyntaxError que impide que este archivo corra.
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const ESPERA_PROFESORES_MS = 500;
+// Mismo límite que el backend (api/index.py responde 422 con más de 10 materias).
+// Avisamos aquí para que el alumno lo vea antes de dar clic en "Generar".
+const MAX_MATERIAS = 10;
 
 // ---------- Conexión con materiasSet / renderChips / cargarProfesores ----------
+
+// Claves de las materias (botones) de una columna de semestre.
+function clavesDeColumna(columna) {
+    return Array.from(columna.querySelectorAll('.malla-materia')).map(b => b.dataset.clave);
+}
 
 // Pinta cada botón según esté o no en materiasSet. Se llama desde renderChips,
 // que es por donde pasan todos los cambios (malla, input, pegar, ✕ del chip).
@@ -22,6 +30,31 @@ function sincronizarMalla() {
         const elegida = materiasSet.has(boton.dataset.clave);
         boton.setAttribute('aria-pressed', elegida ? 'true' : 'false');
     });
+
+    // Un semestre está "completo" si todas sus materias están en materiasSet.
+    // Se calcula cada vez (no se guarda) para que siempre coincida con los chips.
+    document.querySelectorAll('.malla-columna').forEach(columna => {
+        const boton = columna.querySelector('.malla-semestre-boton');
+        const completo = clavesDeColumna(columna).every(clave => materiasSet.has(clave));
+        boton.setAttribute('aria-pressed', completo ? 'true' : 'false');
+    });
+
+    actualizarContador();
+}
+
+// "3 de 10 materias", o un aviso si se pasa del límite del generador.
+// Vive aquí porque sincronizarMalla ya se llama en cada cambio de materiasSet.
+function actualizarContador() {
+    const contador = document.getElementById('contadorMaterias');
+    const total = materiasSet.size;
+    contador.classList.toggle('contador-excedido', total > MAX_MATERIAS);
+    if (total === 0) {
+        contador.textContent = '';   // ya se ve "No hay materias agregadas aún."
+    } else if (total <= MAX_MATERIAS) {
+        contador.textContent = `${total} de ${MAX_MATERIAS} materias`;
+    } else {
+        contador.textContent = `Llevas ${total} materias y el generador acepta máximo ${MAX_MATERIAS}: quita ${total - MAX_MATERIAS}.`;
+    }
 }
 
 // cargarProfesores consulta SIIAU por TODAS las materias elegidas. Si alguien toca 6
@@ -42,6 +75,16 @@ function alternarMateria(clave) {
     }
     renderChips();               // chips al instante (y, adentro, sincronizarMalla)
     programarCargaProfesores();  // profesores después de la pausa
+}
+
+// Botón de semestre: si falta alguna materia del semestre, agrega todas;
+// si ya estaban todas, las quita. Mismo camino que una materia suelta.
+function alternarSemestre(columna) {
+    const claves = clavesDeColumna(columna);
+    const completo = claves.every(clave => materiasSet.has(clave));
+    claves.forEach(clave => completo ? materiasSet.delete(clave) : materiasSet.add(clave));
+    renderChips();
+    programarCargaProfesores();
 }
 
 // ---------- Construcción de la malla (solo crea elementos; no guarda estado) ----------
@@ -120,9 +163,18 @@ function construirMalla(malla) {
         const columna = document.createElement('div');
         columna.className = 'malla-columna';
 
+        // El encabezado sigue siendo <h3> (estructura para lectores de pantalla) y adentro
+        // lleva el botón. La etiqueta no cambia con el estado: eso lo dice aria-pressed.
         const encabezado = document.createElement('h3');
         encabezado.className = 'malla-semestre';
-        encabezado.textContent = `SEM ${ROMANOS[semestre - 1]}`;
+        const botonSemestre = document.createElement('button');
+        botonSemestre.type = 'button';
+        botonSemestre.className = 'malla-semestre-boton';
+        botonSemestre.textContent = `SEM ${ROMANOS[semestre - 1]}`;
+        botonSemestre.setAttribute('aria-label', `Semestre ${ROMANOS[semestre - 1]}: todas sus materias`);
+        botonSemestre.setAttribute('aria-pressed', 'false');
+        botonSemestre.addEventListener('click', () => alternarSemestre(columna));
+        encabezado.appendChild(botonSemestre);
         columna.appendChild(encabezado);
 
         malla.materias

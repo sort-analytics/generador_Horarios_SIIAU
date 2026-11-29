@@ -46,13 +46,30 @@
 }
 
 .malla-semestre {
+    border-bottom: 2px solid var(--marino);
+}
+
+/* El encabezado es un botón que elige/quita todo el semestre. */
+.malla-semestre-boton {
+    width: 100%;
+    min-height: 44px;                 /* objetivo táctil mínimo */
     text-align: center;
     font-weight: 700;
     font-size: 0.8rem;
     letter-spacing: 0.04em;
     color: var(--marino);
-    padding: 0.35rem 0;
-    border-bottom: 2px solid var(--marino);
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.malla-semestre-boton:hover { background-color: var(--perfil-inicial); }
+/* Contorno marino (no mostaza) para que se vea también sobre el fondo mostaza. */
+.malla-semestre-boton:focus-visible { outline: 3px solid var(--marino); outline-offset: 2px; }
+
+/* Semestre completo: mostaza con texto oscuro (contraste 6.6:1). */
+.malla-semestre-boton[aria-pressed="true"] {
+    background-color: var(--mostaza);
+    color: var(--texto);
 }
 
 /* Cada materia es un <button>. El estado "elegida" sale de aria-pressed: así el
@@ -132,6 +149,11 @@
 }
 .malla-modulos ul { margin-top: 0.35rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.35rem 0.75rem; }
 .malla-modulos li span { display: block; color: var(--texto-suave); }
+
+/* Contador de materias bajo los chips */
+.contador-materias { margin-top: 0.5rem; font-size: 0.8rem; color: var(--texto-suave); }
+/* Pasado el límite: vino y negritas para que no pase desapercibido (contraste 10.2:1). */
+.contador-materias.contador-excedido { color: var(--vino); font-weight: 600; }
 
 /* Leyenda */
 .malla-leyenda {
