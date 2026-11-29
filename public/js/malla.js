@@ -130,14 +130,30 @@ function crearTarjetaModulos(modulos) {
     const titulo = document.createElement('strong');
     titulo.textContent = 'Módulos especializantes (elige 2, de 6.º a 9.º)';
     const nota = document.createElement('p');
-    nota.textContent = 'La malla no trae sus claves: búscalas en SIIAU y agrégalas por clave.';
+    nota.textContent = 'Toca una materia para agregarla. Las que no tienen clave en el catálogo se agregan por clave cuando aparezcan en SIIAU.';
 
     const lista = document.createElement('ul');
     modulos.opciones.forEach(opcion => {
         const item = document.createElement('li');
-        const unidades = document.createElement('span');
-        unidades.textContent = opcion.materias.map(u => u.nombre).join(' · ');
-        item.append(`${opcion.numero}. ${opcion.nombre}`, unidades);
+        const nombreModulo = document.createElement('span');
+        nombreModulo.className = 'malla-modulo-nombre';
+        nombreModulo.textContent = `${opcion.numero}. ${opcion.nombre}`;
+        item.appendChild(nombreModulo);
+
+        opcion.materias.forEach(unidad => {
+            if (unidad.clave) {
+                // Mismo botón que las materias de los semestres: así sincronizarMalla,
+                // alternarMateria, los chips y el contador funcionan igual sin código extra.
+                // (No cuenta para ningún botón de semestre: esos solo miran su columna.)
+                item.appendChild(crearBotonMateria(unidad));
+            } else {
+                // Sin clave confirmada (p. ej. Tecnologías emergentes): solo texto, no se puede elegir.
+                const sinClave = document.createElement('span');
+                sinClave.className = 'malla-sin-clave';
+                sinClave.textContent = `${unidad.nombre} · sin clave`;
+                item.appendChild(sinClave);
+            }
+        });
         lista.appendChild(item);
     });
     tarjeta.append(titulo, nota, lista);
