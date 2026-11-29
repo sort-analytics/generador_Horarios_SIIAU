@@ -77,6 +77,125 @@ body.tema-b {
     color: var(--texto-suave);
 }
 
+/* ==========================================================================
+   Diseño B — tarjetas y secciones
+   ========================================================================== */
+
+/* La caja blanca que envolvía todo el formulario se vuelve transparente: en su lugar,
+   cada sección es su propia tarjeta (como en el mockup). */
+.tema-b .tema-envoltura {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Tarjeta: blanca, borde #DDE3EC, radio 18 px y sombra suave.
+   Se aplica por id a cada bloque; nunca a "details" en general, para no tocar
+   las tarjetas de horario del equipo ni otros <details>. */
+.tema-b #malla,
+.tema-b #seleccion,
+.tema-b #preferencias,
+.tema-b #resultsContainer > div:first-child {
+    background: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(31, 58, 95, 0.08);
+}
+
+/* Títulos de sección numerados (1. malla, 2. selección). */
+.tema-b #malla h2,
+.tema-b #seleccion h2 {
+    font-size: 1.375rem;                           /* 22 px */
+    font-weight: 700;
+    color: var(--texto);
+    margin-bottom: 0.25rem;
+}
+.tema-b #malla h2 + p { color: var(--texto-suave); }
+
+/* ---------- <details> con el estilo del mockup ---------- */
+
+/* Preferencias: la tarjeta es el propio <details>; el resumen se lee cerrado. */
+.tema-b #preferencias {
+    padding: 18px 24px;
+    border-top: 1px solid var(--borde);            /* gana a .border-t (gris de Tailwind) */
+}
+.tema-b #preferencias summary { min-height: 44px; }
+.tema-b #preferencias h2 { font-size: 1.125rem; font-weight: 600; color: var(--texto); }
+.tema-b #preferenciasResumen { color: var(--texto-suave); }
+
+/* Opciones avanzadas: una "píldora" centrada, como los datos de la consulta del mockup.
+   Se deja el triángulo del <summary> (display: list-item) porque indica que se abre. */
+.tema-b #opcionesAvanzadas {
+    grid-column: 1 / -1;                           /* ocupa toda la fila del grid de Tailwind */
+}
+.tema-b #opcionesAvanzadas summary {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: #EEF2F8;
+    color: var(--marino);                          /* 10.2:1 sobre #EEF2F8 */
+}
+.tema-b #opcionesAvanzadas > :not(summary) {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---------- Botón principal ---------- */
+
+/* Azul marino, redondo y centrado (antes ocupaba todo el ancho). */
+.tema-b #siiauForm button[type="submit"] {
+    display: block;
+    width: auto;                                   /* gana a .w-full */
+    min-height: 56px;
+    margin: 0.5rem auto 0;
+    padding: 0 40px;
+    border-radius: 999px;                          /* gana a .rounded-lg */
+    background-color: var(--marino);               /* gana a .bg-blue-700; blanco: 11.5:1 */
+    font-size: 1.125rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(31, 58, 95, 0.25);
+}
+.tema-b #siiauForm button[type="submit"]:hover { background-color: #0F2440; }
+.tema-b #siiauForm button[type="submit"]:focus-visible {
+    outline: 3px solid var(--mostaza);
+    outline-offset: 3px;
+}
+
+/* ---------- Resultados ---------- */
+
+/* Tarjetas de horario del equipo (las crea crearTarjetaHorario): solo radio y borde
+   de la paleta; la "mejor opción" (borde azul de 2 px) pasa a marino. */
+.tema-b #tablesContainer > details {
+    border-radius: 18px;
+    border-color: var(--borde);
+}
+.tema-b #tablesContainer > details.border-blue-500 { border-color: var(--marino); }
+
+/* ---------- Pie de página ---------- */
+
+.tema-b .tema-pie {
+    margin-top: 2rem;
+    text-align: center;
+    font-size: 0.8125rem;                          /* 13 px */
+    color: var(--texto-suave);                     /* 7.6:1 sobre blanco */
+}
+
+/* En celular las tarjetas pierden algo de relleno para dejar más ancho al contenido. */
+@media (max-width: 640px) {
+    .tema-b #malla,
+    .tema-b #seleccion,
+    .tema-b #resultsContainer > div:first-child { padding: 16px; }
+    .tema-b #preferencias { padding: 14px 16px; }
+    .tema-b #malla h2,
+    .tema-b #seleccion h2 { font-size: 1.2rem; }
+}
+
 /* ---------- Malla curricular ---------- */
 
 /* En celular la malla no se encoge: se desplaza horizontal dentro de su caja,

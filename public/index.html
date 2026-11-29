@@ -35,13 +35,15 @@
             <p class="text-gray-600">Elige tus materias y te mostramos combinaciones que no se cruzan, con la oferta real de SIIAU.</p>
         </header>
 
-        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+        <!-- tema-envoltura: con el diseño B esta caja deja de ser tarjeta y cada sección
+             del formulario se vuelve su propia tarjeta (css/tema.css). -->
+        <div class="tema-envoltura bg-white p-6 rounded-lg shadow-md mb-8">
             <form id="siiauForm" class="space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Centro y ciclo van plegados: casi todos los alumnos usan CUCEI y el ciclo
                          lo elige js/ciclo.js por la fecha. Se abren solo si hace falta cambiarlos.
                          El resumen muestra lo elegido para que se vea sin abrir nada. -->
-                    <details>
+                    <details id="opcionesAvanzadas">
                         <summary class="cursor-pointer text-sm font-semibold text-gray-700 py-2">
                             Opciones avanzadas · <span id="centroResumen">CUCEI</span> · Ciclo <span id="cicloResumen">automático</span>
                         </summary>
@@ -92,8 +94,9 @@
                 <!-- Malla curricular: la arma js/malla.js con mallas/icom.json. -->
                 <section id="malla" aria-labelledby="mallaTitulo" class="space-y-3">
                     <div>
-                        <h2 id="mallaTitulo" class="text-lg font-bold text-gray-800">Malla curricular · <span id="mallaCarrera">Ingeniería en Computación</span></h2>
-                        <p class="text-sm text-gray-600">Toca una materia para agregarla o quitarla de tu horario.</p>
+                        <!-- Los títulos numerados (1, 2, 3) guían el orden: malla → selección → preferencias. -->
+                        <h2 id="mallaTitulo" class="text-lg font-bold text-gray-800">1. Toca tus materias en la malla</h2>
+                        <p class="text-sm text-gray-600">Malla de <span id="mallaCarrera">Ingeniería en Computación</span>. Toca una materia para agregarla o quitarla, o toca el semestre para elegir todas.</p>
                     </div>
                     <!-- js/malla.js carga mallas/<valor en minúsculas>.json. INFO queda deshabilitada
                          hasta tener su malla transcrita. -->
@@ -112,8 +115,10 @@
                     </div>
                 </section>
 
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Materias a consultar</label>
+                <!-- Antes era un <div> con un <label> que no apuntaba a ningún campo; ahora es una
+                     sección con título, así un lector de pantalla la anuncia y se puede navegar a ella. -->
+                <section id="seleccion" aria-labelledby="seleccionTitulo">
+                    <h2 id="seleccionTitulo" class="block text-sm font-semibold text-gray-700 mb-1">2. Tu selección</h2>
                     <div id="chipsContainer" class="flex flex-wrap gap-2 p-3 bg-gray-50 border border-dashed rounded-lg min-h-[52px] items-center">
                         <span class="text-xs text-gray-400 italic" id="emptyNotice">No hay materias agregadas aún.</span>
                     </div>
@@ -135,13 +140,13 @@
                         </div>
                         <p class="text-xs text-gray-500">Puedes pegar una lista de claves (separadas por espacio o coma) y se convertirán en cajitas automáticamente.</p>
                     </details>
-                </div>
+                </section>
 
                 <!-- Plegado: casi nadie cambia los valores por defecto. El resumen (lo llena
                      js/preferencias.js) muestra lo que se va a usar sin tener que abrirlo. -->
                 <details id="preferencias" class="border-t pt-5">
                     <summary class="cursor-pointer py-2">
-                        <h2 id="preferencesTitle" class="inline text-lg font-bold text-gray-800">Disponibilidad y preferencias</h2>
+                        <h2 id="preferencesTitle" class="inline text-lg font-bold text-gray-800">3. Preferencias (opcional)</h2>
                         <span id="preferenciasResumen" class="block text-sm text-gray-600 mt-1">Todos los días · 07:00–21:00 · 20 horarios · Sin preferencias de profesores</span>
                     </summary>
                     <div class="space-y-4 mt-3">
@@ -216,6 +221,8 @@
             <div id="generatorMessage" class="hidden bg-blue-50 border border-blue-200 text-blue-900 rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
             <div id="tablesContainer" class="space-y-8"></div>
         </div>
+
+        <footer class="tema-pie">Proyecto de Análisis de Algoritmos · Sort-Analytics · datos de SIIAU en tiempo real</footer>
     </div>
 
     <script src="js/ciclo.js"></script>
