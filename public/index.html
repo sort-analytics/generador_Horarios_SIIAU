@@ -85,8 +85,17 @@
                 <!-- Malla curricular: la arma js/malla.js con mallas/icom.json. -->
                 <section id="malla" aria-labelledby="mallaTitulo" class="space-y-3">
                     <div>
-                        <h2 id="mallaTitulo" class="text-lg font-bold text-gray-800">Malla curricular · Ingeniería en Computación</h2>
+                        <h2 id="mallaTitulo" class="text-lg font-bold text-gray-800">Malla curricular · <span id="mallaCarrera">Ingeniería en Computación</span></h2>
                         <p class="text-sm text-gray-600">Toca una materia para agregarla o quitarla de tu horario.</p>
+                    </div>
+                    <!-- js/malla.js carga mallas/<valor en minúsculas>.json. INFO queda deshabilitada
+                         hasta tener su malla transcrita. -->
+                    <div>
+                        <label for="carrera" class="block text-sm font-semibold text-gray-700 mb-1">Carrera</label>
+                        <select id="carrera" class="border rounded-lg px-3 py-2 border-gray-300">
+                            <option value="ICOM" selected>Ingeniería en Computación (ICOM)</option>
+                            <option value="INFO" disabled>Ingeniería Informática (INFO) · próximamente</option>
+                        </select>
                     </div>
                     <div id="mallaLeyenda" class="malla-leyenda"></div>
                     <div class="malla-scroll">

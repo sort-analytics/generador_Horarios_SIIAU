@@ -6,7 +6,11 @@
 //   2. se repinta leyendo materiasSet (sincronizarMalla), que renderChips llama siempre.
 // Así, quitar con la ✕ de un chip o escribir una clave a mano también se refleja aquí.
 
-const MALLA_URL = 'mallas/icom.json';   // el selector de carrera (commit aparte) cambiará esto
+// Cada carrera tiene su archivo: ICOM → mallas/icom.json. Agregar INFO solo requiere
+// su JSON y habilitar la opción en el selector; este código no cambia.
+function urlDeMalla(carrera) {
+    return `mallas/${carrera.toLowerCase()}.json`;
+}
 // CENTRO_DE_LA_MALLA ('D') ya lo define centro.js, que se carga antes. No se repite aquí:
 // los const de primer nivel de todos los <script> comparten ámbito, y declararlo otra vez
 // es un SyntaxError que impide que este archivo corra.
@@ -201,19 +205,35 @@ function actualizarVisibilidadMalla() {
 
 // ---------- Arranque ----------
 
-async function iniciarMalla() {
-    actualizarVisibilidadMalla();
-    document.getElementById('centro').addEventListener('change', actualizarVisibilidadMalla);
+// Carga (o vuelve a cargar) la malla de una carrera. Limpia lo anterior primero para
+// que al cambiar de carrera no se mezclen columnas ni entradas de leyenda.
+// Las materias ya elegidas se quedan en materiasSet: son claves válidas de cualquier carrera.
+async function cargarMalla(carrera) {
+    const grid = document.getElementById('mallaGrid');
+    grid.replaceChildren();
+    document.getElementById('mallaLeyenda').replaceChildren();
     try {
-        const respuesta = await fetch(MALLA_URL);
+        const respuesta = await fetch(urlDeMalla(carrera));
         if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
-        construirMalla(await respuesta.json());
-        sincronizarMalla();   // por si ya había materias en materiasSet antes de que llegara el JSON
+        const malla = await respuesta.json();
+        document.getElementById('mallaCarrera').textContent = malla.nombre;   // título desde el JSON
+        construirMalla(malla);
+        sincronizarMalla();   // pinta lo que ya estuviera en materiasSet
     } catch (error) {
         console.error('No se pudo cargar la malla:', error);
-        document.getElementById('mallaGrid').textContent =
-            'No se pudo cargar la malla. Puedes agregar tus materias por clave.';
+        // Sin JSON no hay nombre completo: se muestra la clave para no dejar el título anterior.
+        document.getElementById('mallaCarrera').textContent = carrera;
+        grid.textContent = 'No se pudo cargar la malla. Puedes agregar tus materias por clave.';
     }
+}
+
+function iniciarMalla() {
+    actualizarVisibilidadMalla();
+    document.getElementById('centro').addEventListener('change', actualizarVisibilidadMalla);
+
+    const selectCarrera = document.getElementById('carrera');
+    selectCarrera.addEventListener('change', () => cargarMalla(selectCarrera.value));
+    cargarMalla(selectCarrera.value);
 }
 
 // Se carga al final del <body>: el contenedor ya existe. El fetch es asíncrono, así que
