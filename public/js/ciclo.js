@@ -30,16 +30,42 @@ function nombreCiclo(ciclo) {
 
 // Pone el ciclo calculado en el <select id="ciclo"> y mantiene al día el
 // resumen de "Opciones avanzadas".
+// Ciclo escolar anterior (sin contar verano):
+//   AAAA10 → (AAAA-1)20    p. ej. 202710 → 202620
+//   AAAA20 → AAAA10        p. ej. 202620 → 202610
+// Para verano (AAAA80) devuelve null: no hay una regla acordada.
+function cicloAnterior(ciclo) {
+    const anio = Number(ciclo.slice(0, 4));
+    const tipo = ciclo.slice(4);
+    if (tipo === '10') return `${anio - 1}20`;
+    if (tipo === '20') return `${anio}10`;
+    return null;
+}
+
+// Si el ciclo no está en la lista (p. ej. en 2028), se agrega al inicio
+// para que la página no dependa de que alguien actualice el HTML cada año.
+function asegurarOpcionCiclo(select, ciclo) {
+    if (!select.querySelector(`option[value="${ciclo}"]`)) {
+        select.prepend(new Option(`${ciclo} - ${nombreCiclo(ciclo)}`, ciclo));
+    }
+}
+
+// Elige un ciclo desde código como si el alumno lo hubiera cambiado: dispara 'change'
+// para que se actualice el resumen y se recarguen los profesores.
+function seleccionarCiclo(ciclo) {
+    const select = document.getElementById('ciclo');
+    asegurarOpcionCiclo(select, ciclo);
+    select.value = ciclo;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 function aplicarCicloAutomatico() {
     const select = document.getElementById('ciclo');
     const resumen = document.getElementById('cicloResumen');
     const ciclo = cicloPorFecha(new Date());
 
-    // Si el ciclo no está en la lista (p. ej. en 2028), se agrega al inicio
-    // para que la página no dependa de que alguien actualice el HTML cada año.
-    if (!select.querySelector(`option[value="${ciclo}"]`)) {
-        select.prepend(new Option(`${ciclo} - ${nombreCiclo(ciclo)}`, ciclo));
-    }
+    // Al cargar no se dispara 'change': todavía no hay materias ni profesores que recargar.
+    asegurarOpcionCiclo(select, ciclo);
     select.value = ciclo;
 
     // El resumen muestra el ciclo vigente aunque <details> esté cerrado,
