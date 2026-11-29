@@ -184,6 +184,9 @@ body.tema-b {
 
 .tema-b .tema-pie {
     margin-top: 2rem;
+    /* Espacio abajo para el lápiz y el birrete (anclados al fondo, hasta ~95 px de alto):
+       sin él, el texto del pie (más largo que en el mockup) quedaba sobre ellos. */
+    padding-bottom: 4.5rem;
     text-align: center;
     font-size: 0.8125rem;                          /* 13 px */
     color: var(--texto-suave);                     /* 7.6:1 sobre blanco */
