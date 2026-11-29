@@ -92,7 +92,9 @@
                          hasta tener su malla transcrita. -->
                     <div>
                         <label for="carrera" class="block text-sm font-semibold text-gray-700 mb-1">Carrera</label>
-                        <select id="carrera" class="border rounded-lg px-3 py-2 border-gray-300">
+                        <!-- max-w-full: sin esto el select toma el ancho de su opción más larga
+                             y en celular se sale de la tarjeta (scroll horizontal). -->
+                        <select id="carrera" class="max-w-full border rounded-lg px-3 py-2 border-gray-300">
                             <option value="ICOM" selected>Ingeniería en Computación (ICOM)</option>
                             <option value="INFO" disabled>Ingeniería Informática (INFO) · próximamente</option>
                         </select>
