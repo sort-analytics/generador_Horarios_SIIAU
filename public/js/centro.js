@@ -22,6 +22,10 @@ function actualizarCentro() {
     // Fuera de CUCEI la malla no corresponde: se muestra el aviso para agregar por clave.
     const esOtroCentro = select.value !== CENTRO_DE_LA_MALLA;
     document.getElementById('avisoCentro').classList.toggle('hidden', !esOtroCentro);
+
+    // Sin malla, agregar por clave es la única forma: se abre para que no haya que buscarlo.
+    // Solo se abre (no se cierra al volver a CUCEI) para no esconder lo que el alumno escribía.
+    if (esOtroCentro) document.getElementById('agregarPorClave').open = true;
 }
 
 // Este script se carga al final del <body>, así que el <select> ya existe.
