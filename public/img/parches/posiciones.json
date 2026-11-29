@@ -1,0 +1,74 @@
+[
+  {
+    "archivo": "universidad-libro.svg",
+    "estilo": "left: 2%; top: 36px; transform: rotate(-10deg)"
+  },
+  {
+    "archivo": "letra-u-de-chenilla.svg",
+    "estilo": "right: 2.5%; top: 28px; transform: rotate(9deg)"
+  },
+  {
+    "archivo": "escudo-algoritmos.svg",
+    "estilo": "left: 3%; top: 300px; transform: rotate(7deg)"
+  },
+  {
+    "archivo": "numero-de-jersey.svg",
+    "estilo": "right: 3%; top: 280px; transform: rotate(-12deg)"
+  },
+  {
+    "archivo": "banda-campus.svg",
+    "estilo": "left: 1%; top: 560px; transform: rotate(-7deg)"
+  },
+  {
+    "archivo": "cafeteria.svg",
+    "estilo": "right: 2%; top: 540px; transform: rotate(8deg)"
+  },
+  {
+    "archivo": "hexagono-ciencias.svg",
+    "estilo": "left: 2.5%; top: 820px; transform: rotate(-4deg)"
+  },
+  {
+    "archivo": "o-n-m.svg",
+    "estilo": "right: 2.5%; top: 810px; transform: rotate(-9deg)"
+  },
+  {
+    "archivo": "biblioteca.svg",
+    "estilo": "left: 1.5%; top: 1070px; transform: rotate(8deg)"
+  },
+  {
+    "archivo": "sin-empalmes.svg",
+    "estilo": "right: 1.5%; top: 1060px; transform: rotate(5deg)"
+  },
+  {
+    "archivo": "escudo-ingenieria.svg",
+    "estilo": "left: 3%; top: 1300px; transform: rotate(-8deg)"
+  },
+  {
+    "archivo": "bombilla-ideas.svg",
+    "estilo": "right: 3%; top: 1290px; transform: rotate(10deg)"
+  },
+  {
+    "archivo": "semestre-1.svg",
+    "estilo": "left: 14%; top: 22px; transform: rotate(12deg)"
+  },
+  {
+    "archivo": "estrella-honor.svg",
+    "estilo": "right: 15%; top: 18px; transform: rotate(-10deg)"
+  },
+  {
+    "archivo": "clase-2030.svg",
+    "estilo": "left: 10%; top: 1490px; transform: rotate(-6deg)"
+  },
+  {
+    "archivo": "lab.svg",
+    "estilo": "right: 13%; top: 1500px; transform: rotate(14deg)"
+  },
+  {
+    "archivo": "lapiz.svg",
+    "estilo": "left: 22%; top: 1565px; transform: rotate(-20deg)"
+  },
+  {
+    "archivo": "birrete.svg",
+    "estilo": "right: 24%; top: 1565px; transform: rotate(-8deg)"
+  }
+]

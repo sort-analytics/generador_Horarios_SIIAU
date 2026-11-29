@@ -199,6 +199,69 @@ body.tema-b {
     .tema-b #seleccion h2 { font-size: 1.2rem; }
 }
 
+/* ==========================================================================
+   Diseño B — capa de parches bordados (la crea js/parches.js)
+   ========================================================================== */
+
+/* El <body> es el bloque contenedor de la capa: así la capa mide lo mismo que la
+   página completa (crece cuando aparecen horarios). */
+body.tema-b { position: relative; }
+
+/* El contenido va por encima de la capa. */
+.tema-b .max-w-7xl {
+    position: relative;
+    z-index: 1;
+}
+
+.tema-b .tema-parches {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;          /* recorta los parches que rotados salen del borde: sin scroll horizontal */
+    pointer-events: none;      /* nunca bloquea un clic o un toque */
+}
+
+/* Difuminado radial blanco encima de los parches (valores del mockup): el centro queda
+   limpio para leer y los parches se ven en las orillas. */
+.tema-b .tema-parches::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 52% 60% at 50% 46%,
+        #ffffff 62%,
+        rgba(255, 255, 255, 0.88) 74%,
+        rgba(255, 255, 255, 0.35) 88%,
+        rgba(255, 255, 255, 0) 100%);
+}
+
+.tema-b .parche {
+    position: absolute;
+    filter: drop-shadow(0 2px 2px rgba(40, 30, 20, 0.25));   /* relieve de parche cosido */
+}
+.tema-b .parche svg { display: block; }
+
+/* Los parches que están en porcentaje hacia el centro (left 14%, right 15%) se acercan al
+   título conforme la pantalla se angosta, y el título mide siempre lo mismo. Medido en Edge:
+   debajo de 1536 px quedan bajo las letras del título; "universidad" también debajo de 1280. */
+@media (max-width: 1535px) {
+    .tema-b .parche[data-archivo="semestre-1"],
+    .tema-b .parche[data-archivo="estrella-honor"] { display: none; }
+}
+@media (max-width: 1279px) {
+    .tema-b .parche[data-archivo="universidad-libro"] { display: none; }
+}
+
+/* Por ahora solo en escritorio: abajo de 1200 px no hay orillas libres junto al contenido
+   de 1080 px. La versión para celular va en su propio commit. */
+@media (max-width: 1199px) {
+    .tema-b .tema-parches { display: none; }
+}
+
+/* Al imprimir, sin decoración. */
+@media print {
+    .tema-b .tema-parches { display: none; }
+}
+
 /* ---------- Malla curricular ---------- */
 
 /* En celular la malla no se encoge: se desplaza horizontal dentro de su caja,
