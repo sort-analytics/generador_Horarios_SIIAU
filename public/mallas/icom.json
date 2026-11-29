@@ -20,7 +20,7 @@
   "materias": [
     {
       "clave": "I5288",
-      "nombre": "Fundamentos de la Programación",
+      "nombre": "Fundamentos de Programación",
       "semestre": 1,
       "horas": 80,
       "creditos": 8,
@@ -191,7 +191,7 @@
     },
     {
       "clave": "IL354",
-      "nombre": "Estructura de Datos",
+      "nombre": "Estructuras de Datos",
       "semestre": 4,
       "horas": 120,
       "creditos": 10,
@@ -290,7 +290,7 @@
     },
     {
       "clave": "IL369",
-      "nombre": "Seminario de Integración Protocolo",
+      "nombre": "Seminario Integración: Protocolo",
       "semestre": 5,
       "horas": 40,
       "creditos": 4,
@@ -299,7 +299,7 @@
     },
     {
       "clave": "IL351",
-      "nombre": "Innovación Tecnológica",
+      "nombre": "Innovación y Tecnología",
       "semestre": 6,
       "horas": 80,
       "creditos": 8,
@@ -335,7 +335,7 @@
     },
     {
       "clave": "IL370",
-      "nombre": "Seminario de Integración Desarrollo",
+      "nombre": "Seminario Integración: Desarrollo",
       "semestre": 7,
       "horas": 60,
       "creditos": 6,
@@ -398,7 +398,7 @@
     },
     {
       "clave": "IL371",
-      "nombre": "Seminario de Integración Comunicación",
+      "nombre": "Seminario Integración: Comunicación",
       "semestre": 9,
       "horas": 40,
       "creditos": 4,
@@ -542,11 +542,13 @@
   },
   "actividades": [
     {
+      "clave": "IL395",
       "nombre": "Formación Integral",
       "creditos": 4,
       "semestre": 5
     },
     {
+      "clave": "V3441",
       "nombre": "Prácticas Profesionales",
       "creditos": 6,
       "semestre": 8
