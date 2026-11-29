@@ -1,0 +1,526 @@
+/* ==========================================================================
+   tema.css — estilos propios del frontend (el domingo se completa con el diseño B).
+   Va en archivo aparte para no crecer el <style> de index.html (evita conflictos).
+   Paleta: marino #1F3A5F · vino #7A1F2B · verde #2F5D46 · mostaza #D4A017 · texto #1B2433
+   ========================================================================== */
+
+:root {
+    --marino: #1F3A5F;
+    --vino: #7A1F2B;
+    --verde: #2F5D46;
+    --mostaza: #D4A017;
+    --texto: #1B2433;
+    --texto-suave: #4B5563;   /* 7:1 o más sobre los fondos claros de abajo */
+    --borde: #DDE3EC;
+
+    /* Fondo y borde por perfil: los colores de la malla impresa (mockup aprobado).
+       Contraste con --texto: de 12.2:1 a 14.1:1; con --texto-suave: de 5.9:1 a 6.8:1. */
+    --perfil-inicial: #FFF4C2;           --perfil-inicial-borde: #E5D48A;
+    --perfil-intermedio: #DCE6F5;        --perfil-intermedio-borde: #A9BEDF;
+    --perfil-egreso: #E3EBD3;            --perfil-egreso-borde: #B9C99A;
+    --perfil-laboratorio: #F8DDE3;       --perfil-laboratorio-borde: #E3AAB7;
+    /* LT251 y V2455: la malla impresa no les asigna perfil. */
+    --perfil-ninguno: #ECEEF1;           --perfil-ninguno-borde: #C9CED6;
+
+    --pildora: #EEF2F8;                  /* fondo claro de "Opciones avanzadas" y hover */
+}
+
+/* ==========================================================================
+   Diseño B — base (fondo, tipografías, ancho, encabezado)
+
+   Cómo convive con Tailwind sin tocar sus clases en index.html:
+   todas las reglas empiezan con .tema-b (la clase del <body>). Una utilidad de Tailwind
+   como .bg-gray-100 pesa 1 clase; "body.tema-b" o ".tema-b header h1" pesan más, así que
+   ganan aunque Tailwind por CDN inserte sus estilos después de este archivo. Sin !important.
+   ========================================================================== */
+
+body.tema-b {
+    background-color: #ffffff;                       /* gana a .bg-gray-100 */
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;   /* gana a .font-sans */
+    color: var(--texto);                             /* gana a .text-gray-800 */
+}
+
+/* Contenido más angosto que max-w-7xl (1280 px): deja orillas libres para los parches. */
+.tema-b .max-w-7xl {
+    max-width: 1080px;
+}
+
+/* Encabezado centrado, sin la línea inferior. */
+.tema-b header {
+    text-align: center;
+    border-bottom: 0;
+    padding-top: 1.5rem;
+}
+
+/* "SORT-ANALYTICS" sobre el título. En el HTML va escrito normal ("Sort-Analytics")
+   y aquí se pasa a mayúsculas: así un lector de pantalla no lo deletrea. */
+.tema-b .tema-ceja {
+    margin: 0 0 0.6rem;
+    font-family: Graduate, Georgia, serif;
+    font-size: 0.875rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--vino);                              /* 10.2:1 sobre blanco */
+}
+
+.tema-b header h1 {
+    font-family: Graduate, Georgia, serif;
+    font-weight: 400;                                /* Graduate solo trae un grosor */
+    /* 48 px en escritorio como el mockup; en celular baja hasta 32 px para no
+       partir el título en demasiadas líneas. */
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 3rem);
+    line-height: 1.05;
+    color: var(--marino);                            /* 11.5:1 sobre blanco */
+}
+
+.tema-b header p:not(.tema-ceja) {
+    max-width: 560px;
+    margin: 0.75rem auto 0;
+    font-size: 1.0625rem;                            /* 17 px */
+    color: var(--texto-suave);
+}
+
+/* ==========================================================================
+   Diseño B — tarjetas y secciones
+   ========================================================================== */
+
+/* La caja blanca que envolvía todo el formulario se vuelve transparente: en su lugar,
+   cada sección es su propia tarjeta (como en el mockup). */
+.tema-b .tema-envoltura {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Tarjeta: blanca, borde #DDE3EC, radio 18 px y sombra suave.
+   Se aplica por id a cada bloque; nunca a "details" en general, para no tocar
+   las tarjetas de horario del equipo ni otros <details>. */
+.tema-b #malla,
+.tema-b #seleccion,
+.tema-b #preferencias,
+.tema-b #resultsContainer > div:first-child {
+    background: #ffffff;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(31, 58, 95, 0.08);
+}
+
+/* Títulos de sección numerados (1. malla, 2. selección). */
+.tema-b #malla h2,
+.tema-b #seleccion h2 {
+    font-size: 1.375rem;                           /* 22 px */
+    font-weight: 700;
+    color: var(--texto);
+    margin-bottom: 0.25rem;
+}
+.tema-b #malla h2 + p { color: var(--texto-suave); }
+
+/* ---------- <details> con el estilo del mockup ---------- */
+
+/* Preferencias: la tarjeta es el propio <details>; el resumen se lee cerrado. */
+.tema-b #preferencias {
+    padding: 18px 24px;
+    border-top: 1px solid var(--borde);            /* gana a .border-t (gris de Tailwind) */
+}
+.tema-b #preferencias summary { min-height: 44px; }
+.tema-b #preferencias h2 { font-size: 1.125rem; font-weight: 600; color: var(--texto); }
+.tema-b #preferenciasResumen { color: var(--texto-suave); }
+
+/* Opciones avanzadas: una "píldora" centrada, como los datos de la consulta del mockup.
+   Se deja el triángulo del <summary> (display: list-item) porque indica que se abre. */
+.tema-b #opcionesAvanzadas {
+    grid-column: 1 / -1;                           /* ocupa toda la fila del grid de Tailwind */
+}
+.tema-b #opcionesAvanzadas summary {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: var(--pildora);
+    color: var(--marino);                          /* 10.2:1 sobre #EEF2F8 */
+}
+.tema-b #opcionesAvanzadas > :not(summary) {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---------- Botón principal ---------- */
+
+/* Azul marino, redondo y centrado (antes ocupaba todo el ancho). */
+.tema-b #siiauForm button[type="submit"] {
+    display: block;
+    width: auto;                                   /* gana a .w-full */
+    min-height: 56px;
+    margin: 0.5rem auto 0;
+    padding: 0 40px;
+    border-radius: 999px;                          /* gana a .rounded-lg */
+    background-color: var(--marino);               /* gana a .bg-blue-700; blanco: 11.5:1 */
+    font-size: 1.125rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(31, 58, 95, 0.25);
+}
+.tema-b #siiauForm button[type="submit"]:hover { background-color: #0F2440; }
+.tema-b #siiauForm button[type="submit"]:focus-visible {
+    outline: 3px solid var(--mostaza);
+    outline-offset: 3px;
+}
+
+/* ---------- Resultados ---------- */
+
+/* Tarjetas de horario del equipo (las crea crearTarjetaHorario): solo radio y borde
+   de la paleta; la "mejor opción" (borde azul de 2 px) pasa a marino. */
+.tema-b #tablesContainer > details {
+    border-radius: 18px;
+    border-color: var(--borde);
+}
+.tema-b #tablesContainer > details.border-blue-500 { border-color: var(--marino); }
+
+/* ---------- Pie de página ---------- */
+
+.tema-b .tema-pie {
+    margin-top: 2rem;
+    /* Espacio abajo para el lápiz y el birrete (anclados al fondo, hasta ~95 px de alto):
+       sin él, el texto del pie (más largo que en el mockup) quedaba sobre ellos. */
+    padding-bottom: 4.5rem;
+    text-align: center;
+    font-size: 0.8125rem;                          /* 13 px */
+    color: var(--texto-suave);                     /* 7.6:1 sobre blanco */
+}
+
+/* En celular las tarjetas pierden algo de relleno para dejar más ancho al contenido. */
+@media (max-width: 640px) {
+    .tema-b #malla,
+    .tema-b #seleccion,
+    .tema-b #resultsContainer > div:first-child { padding: 16px; }
+    .tema-b #preferencias { padding: 14px 16px; }
+    .tema-b #malla h2,
+    .tema-b #seleccion h2 { font-size: 1.2rem; }
+}
+
+/* ==========================================================================
+   Diseño B — capa de parches bordados (la crea js/parches.js)
+   ========================================================================== */
+
+/* El <body> es el bloque contenedor de la capa: así la capa mide lo mismo que la
+   página completa (crece cuando aparecen horarios). */
+body.tema-b { position: relative; }
+
+/* El contenido va por encima de la capa. */
+.tema-b .max-w-7xl {
+    position: relative;
+    z-index: 1;
+}
+
+.tema-b .tema-parches {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;          /* recorta los parches que rotados salen del borde: sin scroll horizontal */
+    pointer-events: none;      /* nunca bloquea un clic o un toque */
+}
+
+/* Difuminado radial blanco encima de los parches (valores del mockup): el centro queda
+   limpio para leer y los parches se ven en las orillas. */
+.tema-b .tema-parches::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 52% 60% at 50% 46%,
+        #ffffff 62%,
+        rgba(255, 255, 255, 0.88) 74%,
+        rgba(255, 255, 255, 0.35) 88%,
+        rgba(255, 255, 255, 0) 100%);
+}
+
+.tema-b .parche {
+    position: absolute;
+    filter: drop-shadow(0 2px 2px rgba(40, 30, 20, 0.25));   /* relieve de parche cosido */
+}
+.tema-b .parche svg { display: block; }
+
+/* Los parches que están en porcentaje hacia el centro (left 14%, right 15%) se acercan al
+   título conforme la pantalla se angosta, y el título mide siempre lo mismo. Medido en Edge:
+   debajo de 1536 px quedan bajo las letras del título; "universidad" también debajo de 1280. */
+@media (max-width: 1535px) {
+    .tema-b .parche[data-archivo="semestre-1"],
+    .tema-b .parche[data-archivo="estrella-honor"] { display: none; }
+}
+@media (max-width: 1279px) {
+    .tema-b .parche[data-archivo="universidad-libro"] { display: none; }
+}
+
+/* ---------- Celular y tableta (< 1200 px): modo "franja" ----------
+   Abajo de 1200 px no hay orillas libres junto al contenido, así que no se muestran
+   los parches laterales. Quedan 8: 4 en una franja arriba del título y 4 abajo del pie,
+   en espacios que se reservan para ellos, así nunca quedan detrás ni encima de nada.
+
+   Por qué hay !important: la posición de cada parche viene de posiciones.json como
+   estilo en línea (left/top/bottom), y un estilo en línea solo se puede reemplazar
+   desde una hoja de estilos con !important. Solo se usa para esas propiedades.
+
+   Para el tamaño se usan las propiedades sueltas "scale" y "translate": se combinan con
+   el "transform: rotate(...)" en línea sin borrarlo, así cada parche conserva su giro. */
+@media (max-width: 1199px) {
+    .tema-b {
+        --escala-franja: 0.55;
+        --franja-arriba: 7rem;      /* espacio libre arriba del encabezado */
+        --franja-abajo: 5.5rem;     /* espacio libre abajo del pie */
+    }
+
+    /* Sin difuminado: en la franja no hay contenido detrás que haya que aclarar. */
+    .tema-b .tema-parches::after { display: none; }
+
+    /* Solo se ven los 8 de la franja. (.tema-parches en el selector: pesa más que las
+       reglas de arriba que ocultan algunos parches en escritorio.) */
+    .tema-b .tema-parches .parche { display: none; }
+    .tema-b .tema-parches .parche:is([data-archivo="universidad-libro"], [data-archivo="semestre-1"],
+        [data-archivo="estrella-honor"], [data-archivo="letra-u-de-chenilla"],
+        [data-archivo="clase-2030"], [data-archivo="lapiz"], [data-archivo="birrete"], [data-archivo="lab"]) {
+        display: block;
+        right: auto !important;
+        translate: -50% 0;          /* "left: X%" queda en el CENTRO del parche */
+        scale: var(--escala-franja);
+    }
+
+    /* Franja de arriba: se encoge hacia su borde superior. */
+    .tema-b .tema-parches .parche:is([data-archivo="universidad-libro"], [data-archivo="semestre-1"],
+        [data-archivo="estrella-honor"], [data-archivo="letra-u-de-chenilla"]) {
+        top: 12px !important;
+        bottom: auto !important;
+        transform-origin: top center;
+    }
+    /* Franja de abajo: se encoge hacia su borde inferior. */
+    .tema-b .tema-parches .parche:is([data-archivo="clase-2030"], [data-archivo="lapiz"],
+        [data-archivo="birrete"], [data-archivo="lab"]) {
+        top: auto !important;
+        bottom: 12px !important;
+        transform-origin: bottom center;
+    }
+
+    /* Centros repartidos en 4 columnas iguales (13 %, 38 %, 62 %, 87 % del ancho). */
+    .tema-b .tema-parches .parche:is([data-archivo="universidad-libro"], [data-archivo="clase-2030"]) { left: 13% !important; }
+    .tema-b .tema-parches .parche:is([data-archivo="semestre-1"], [data-archivo="lapiz"])            { left: 38% !important; }
+    .tema-b .tema-parches .parche:is([data-archivo="estrella-honor"], [data-archivo="birrete"])      { left: 62% !important; }
+    .tema-b .tema-parches .parche:is([data-archivo="letra-u-de-chenilla"], [data-archivo="lab"])    { left: 87% !important; }
+
+    /* Espacio reservado para las franjas. */
+    .tema-b header { padding-top: var(--franja-arriba); }
+    .tema-b .tema-pie { padding-bottom: var(--franja-abajo); }
+}
+
+/* Celular angosto: a 360–413 px, con 0.55 los parches girados se enciman unos píxeles
+   entre sí (medido en Edge). Un poco más chicos caben en sus 4 columnas. */
+@media (max-width: 413px) {
+    .tema-b { --escala-franja: 0.48; }
+}
+
+/* Tableta: hay más ancho, los parches pueden ser más grandes. */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .tema-b {
+        --escala-franja: 0.75;
+        --franja-arriba: 9rem;
+        --franja-abajo: 7rem;
+    }
+}
+
+/* Al imprimir, sin decoración. */
+@media print {
+    .tema-b .tema-parches { display: none; }
+}
+
+/* ---------- Malla curricular ---------- */
+
+/* En celular la malla no se encoge: se desplaza horizontal dentro de su caja,
+   así cada materia conserva un tamaño legible y tocable. */
+.malla-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.5rem;
+}
+
+.malla-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(132px, 1fr));
+    gap: 0.5rem;
+    min-width: calc(9 * 132px + 8 * 0.5rem);
+}
+
+.malla-columna {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.malla-semestre {
+    border-bottom: 2px solid var(--marino);
+}
+
+/* El encabezado es un botón que elige/quita todo el semestre. */
+.malla-semestre-boton {
+    width: 100%;
+    min-height: 44px;                 /* objetivo táctil mínimo */
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--marino);
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+/* Hover en gris azulado neutro: con los colores nuevos, --perfil-inicial es amarillo
+   y se confundiría con el mostaza de "semestre completo". */
+.malla-semestre-boton:hover { background-color: var(--pildora); }
+/* Contorno marino (no mostaza) para que se vea también sobre el fondo mostaza. */
+.malla-semestre-boton:focus-visible { outline: 3px solid var(--marino); outline-offset: 2px; }
+
+/* Semestre completo: mostaza con texto oscuro (contraste 6.6:1). */
+.malla-semestre-boton[aria-pressed="true"] {
+    background-color: var(--mostaza);
+    color: var(--texto);
+}
+
+/* Diseño B: los semestres en Graduate, como en el mockup. Graduate trae un solo grosor,
+   por eso font-weight 400 (con 700 el navegador la engrosaría artificialmente). */
+.tema-b .malla-semestre-boton {
+    font-family: Graduate, Georgia, serif;
+    font-weight: 400;
+    font-size: 0.8125rem;                          /* 13 px */
+    letter-spacing: 1px;
+}
+/* Palomita al completar el semestre: así "completo" no depende solo del color mostaza.
+   Texto alternativo vacío porque aria-pressed ya lo anuncia. */
+.tema-b .malla-semestre-boton[aria-pressed="true"]::after { content: " ✓"; content: " ✓" / ""; }
+
+/* Cada materia es un <button>. El estado "elegida" sale de aria-pressed: así el
+   mismo atributo que leen los lectores de pantalla es el que pinta el botón. */
+.malla-materia {
+    min-height: 44px;                 /* objetivo táctil mínimo */
+    text-align: left;
+    padding: 0.4rem 0.5rem 0.4rem 0.65rem;
+    border: 1px solid var(--borde);
+    border-left: 6px solid transparent;   /* franja de área; transparente si no tiene */
+    border-radius: 10px;
+    color: var(--texto);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.malla-materia:hover { filter: brightness(0.97); }
+
+.malla-materia:focus-visible {
+    outline: 3px solid var(--mostaza);
+    outline-offset: 2px;
+}
+
+.malla-materia .malla-nombre { display: block; font-weight: 600; }
+.malla-materia .malla-datos  { display: block; margin-top: 0.15rem; color: var(--texto-suave); font-family: ui-monospace, monospace; }
+
+/* Elegida: fondo marino y texto blanco (contraste 11:1), con palomita. La franja
+   de área se conserva para no perder esa información. */
+.malla-materia[aria-pressed="true"] {
+    background-color: var(--marino);
+    color: #fff;
+}
+.malla-materia[aria-pressed="true"] .malla-datos { color: #E3EAF3; }
+/* La palomita es solo visual: el lector de pantalla ya anuncia "presionado" por aria-pressed.
+   La 2.ª línea le da texto alternativo vacío; un navegador que no la entienda usa la 1.ª. */
+.malla-materia[aria-pressed="true"] .malla-nombre::before { content: "✓ "; content: "✓ " / ""; }
+
+/* Fondos por perfil */
+.perfil-inicial     { background-color: var(--perfil-inicial); }
+.perfil-intermedio  { background-color: var(--perfil-intermedio); }
+.perfil-egreso      { background-color: var(--perfil-egreso); }
+.perfil-laboratorio { background-color: var(--perfil-laboratorio); }
+.perfil-ninguno     { background-color: var(--perfil-ninguno); }
+
+/* Borde por perfil, solo arriba, derecha y abajo: el izquierdo es la franja de área.
+   Con "border-color" (que pesa más que .area-*) se borraría esa franja. */
+.malla-materia.perfil-inicial     { border-top-color: var(--perfil-inicial-borde);     border-right-color: var(--perfil-inicial-borde);     border-bottom-color: var(--perfil-inicial-borde); }
+.malla-materia.perfil-intermedio  { border-top-color: var(--perfil-intermedio-borde);  border-right-color: var(--perfil-intermedio-borde);  border-bottom-color: var(--perfil-intermedio-borde); }
+.malla-materia.perfil-egreso      { border-top-color: var(--perfil-egreso-borde);      border-right-color: var(--perfil-egreso-borde);      border-bottom-color: var(--perfil-egreso-borde); }
+.malla-materia.perfil-laboratorio { border-top-color: var(--perfil-laboratorio-borde); border-right-color: var(--perfil-laboratorio-borde); border-bottom-color: var(--perfil-laboratorio-borde); }
+.malla-materia.perfil-ninguno     { border-top-color: var(--perfil-ninguno-borde);     border-right-color: var(--perfil-ninguno-borde);     border-bottom-color: var(--perfil-ninguno-borde); }
+
+/* La muestra de la leyenda lleva el mismo borde que la materia. */
+.leyenda-fondo.perfil-inicial     { border-color: var(--perfil-inicial-borde); }
+.leyenda-fondo.perfil-intermedio  { border-color: var(--perfil-intermedio-borde); }
+.leyenda-fondo.perfil-egreso      { border-color: var(--perfil-egreso-borde); }
+.leyenda-fondo.perfil-laboratorio { border-color: var(--perfil-laboratorio-borde); }
+.leyenda-fondo.perfil-ninguno     { border-color: var(--perfil-ninguno-borde); }
+
+/* Franja izquierda por área */
+.area-diseno_software { border-left-color: var(--marino); }
+.area-algoritmos      { border-left-color: var(--vino); }
+.area-arquitectura    { border-left-color: var(--verde); }
+.area-redes           { border-left-color: var(--mostaza); }
+
+/* Actividades (Formación Integral, Prácticas): no son materias ni se inscriben,
+   por eso no son botones y se ven distintas: borde punteado y fondo blanco. */
+.malla-actividad {
+    min-height: 44px;
+    padding: 0.4rem 0.5rem;
+    border: 1px dashed var(--texto-suave);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--texto-suave);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    font-style: italic;
+}
+.malla-actividad strong { display: block; color: var(--texto); font-style: normal; }
+
+/* Módulos: ocupan las columnas de 6.º a 9.º, como en la malla impresa. */
+.malla-modulos {
+    grid-column: 6 / -1;
+    border: 1px dashed var(--texto-suave);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    background: #fff;
+    font-size: 0.75rem;
+    color: var(--texto);
+}
+.malla-modulos ul { margin-top: 0.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+/* Cada módulo: su nombre y debajo sus materias (botones, o texto si no tienen clave). */
+.malla-modulos li { display: flex; flex-direction: column; gap: 0.4rem; }
+.malla-modulos .malla-modulo-nombre { font-weight: 600; }
+/* Por clase y no con "li span": los botones de materia también tienen <span> adentro y
+   heredarían el gris (texto gris sobre marino al elegirlos). */
+.malla-modulos .malla-sin-clave {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 0.5rem;
+    border: 1px dashed var(--texto-suave);
+    border-radius: 10px;
+    color: var(--texto-suave);
+    font-size: 0.72rem;
+    font-style: italic;
+}
+
+/* Contador de materias bajo los chips */
+.contador-materias { margin-top: 0.5rem; font-size: 0.8rem; color: var(--texto-suave); }
+/* Pasado el límite: vino y negritas para que no pase desapercibido (contraste 10.2:1). */
+.contador-materias.contador-excedido { color: var(--vino); font-weight: 600; }
+
+/* Leyenda */
+.malla-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.75rem;
+    color: var(--texto);
+}
+.malla-leyenda span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.leyenda-fondo  { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--borde); }
+/* La franja de la leyenda reusa las clases .area-* (que solo ponen border-left-color),
+   por eso se dibuja como borde izquierdo y no con background. */
+.leyenda-franja { width: 0; height: 16px; border-left-width: 6px; border-left-style: solid; border-radius: 2px; }
+.leyenda-actividad { width: 14px; height: 14px; border-radius: 4px; border: 1px dashed var(--texto-suave); background: #fff; }
