@@ -254,10 +254,78 @@ body.tema-b { position: relative; }
     .tema-b .parche[data-archivo="universidad-libro"] { display: none; }
 }
 
-/* Por ahora solo en escritorio: abajo de 1200 px no hay orillas libres junto al contenido
-   de 1080 px. La versión para celular va en su propio commit. */
+/* ---------- Celular y tableta (< 1200 px): modo "franja" ----------
+   Abajo de 1200 px no hay orillas libres junto al contenido, así que no se muestran
+   los parches laterales. Quedan 8: 4 en una franja arriba del título y 4 abajo del pie,
+   en espacios que se reservan para ellos, así nunca quedan detrás ni encima de nada.
+
+   Por qué hay !important: la posición de cada parche viene de posiciones.json como
+   estilo en línea (left/top/bottom), y un estilo en línea solo se puede reemplazar
+   desde una hoja de estilos con !important. Solo se usa para esas propiedades.
+
+   Para el tamaño se usan las propiedades sueltas "scale" y "translate": se combinan con
+   el "transform: rotate(...)" en línea sin borrarlo, así cada parche conserva su giro. */
 @media (max-width: 1199px) {
-    .tema-b .tema-parches { display: none; }
+    .tema-b {
+        --escala-franja: 0.55;
+        --franja-arriba: 7rem;      /* espacio libre arriba del encabezado */
+        --franja-abajo: 5.5rem;     /* espacio libre abajo del pie */
+    }
+
+    /* Sin difuminado: en la franja no hay contenido detrás que haya que aclarar. */
+    .tema-b .tema-parches::after { display: none; }
+
+    /* Solo se ven los 8 de la franja. (.tema-parches en el selector: pesa más que las
+       reglas de arriba que ocultan algunos parches en escritorio.) */
+    .tema-b .tema-parches .parche { display: none; }
+    .tema-b .tema-parches .parche:is([data-archivo="universidad-libro"], [data-archivo="semestre-1"],
+        [data-archivo="estrella-honor"], [data-archivo="letra-u-de-chenilla"],
+        [data-archivo="clase-2030"], [data-archivo="lapiz"], [data-archivo="birrete"], [data-archivo="lab"]) {
+        display: block;
+        right: auto !important;
+        translate: -50% 0;          /* "left: X%" queda en el CENTRO del parche */
+        scale: var(--escala-franja);
+    }
+
+    /* Franja de arriba: se encoge hacia su borde superior. */
+    .tema-b .tema-parches .parche:is([data-archivo="universidad-libro"], [data-archivo="semestre-1"],
+        [data-archivo="estrella-honor"], [data-archivo="letra-u-de-chenilla"]) {
+        top: 12px !important;
+        bottom: auto !important;
+        transform-origin: top center;
+    }
+    /* Franja de abajo: se encoge hacia su borde inferior. */
+    .tema-b .tema-parches .parche:is([data-archivo="clase-2030"], [data-archivo="lapiz"],
+        [data-archivo="birrete"], [data-archivo="lab"]) {
+        top: auto !important;
+        bottom: 12px !important;
+        transform-origin: bottom center;
+    }
+
+    /* Centros repartidos en 4 columnas iguales (13 %, 38 %, 62 %, 87 % del ancho). */
+    .tema-b .tema-parches .parche:is([data-archivo="universidad-libro"], [data-archivo="clase-2030"]) { left: 13% !important; }
+    .tema-b .tema-parches .parche:is([data-archivo="semestre-1"], [data-archivo="lapiz"])            { left: 38% !important; }
+    .tema-b .tema-parches .parche:is([data-archivo="estrella-honor"], [data-archivo="birrete"])      { left: 62% !important; }
+    .tema-b .tema-parches .parche:is([data-archivo="letra-u-de-chenilla"], [data-archivo="lab"])    { left: 87% !important; }
+
+    /* Espacio reservado para las franjas. */
+    .tema-b header { padding-top: var(--franja-arriba); }
+    .tema-b .tema-pie { padding-bottom: var(--franja-abajo); }
+}
+
+/* Celular angosto: a 360–413 px, con 0.55 los parches girados se enciman unos píxeles
+   entre sí (medido en Edge). Un poco más chicos caben en sus 4 columnas. */
+@media (max-width: 413px) {
+    .tema-b { --escala-franja: 0.48; }
+}
+
+/* Tableta: hay más ancho, los parches pueden ser más grandes. */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .tema-b {
+        --escala-franja: 0.75;
+        --franja-arriba: 9rem;
+        --franja-abajo: 7rem;
+    }
 }
 
 /* Al imprimir, sin decoración. */
