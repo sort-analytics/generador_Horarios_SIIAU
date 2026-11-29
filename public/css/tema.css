@@ -13,13 +13,16 @@
     --texto-suave: #4B5563;   /* 7:1 o más sobre los fondos claros de abajo */
     --borde: #DDE3EC;
 
-    /* Fondo por perfil: tonos muy claros de la paleta para que el texto oscuro
-       tenga contraste alto (más de 12:1 con --texto). */
-    --perfil-inicial: #E3EAF3;
-    --perfil-intermedio: #E2EEE7;
-    --perfil-egreso: #F3E1E3;
-    --perfil-laboratorio: #F8EDC9;
-    --perfil-ninguno: #ECEEF1;    /* LT251: la malla impresa no le asigna perfil */
+    /* Fondo y borde por perfil: los colores de la malla impresa (mockup aprobado).
+       Contraste con --texto: de 12.2:1 a 14.1:1; con --texto-suave: de 5.9:1 a 6.8:1. */
+    --perfil-inicial: #FFF4C2;           --perfil-inicial-borde: #E5D48A;
+    --perfil-intermedio: #DCE6F5;        --perfil-intermedio-borde: #A9BEDF;
+    --perfil-egreso: #E3EBD3;            --perfil-egreso-borde: #B9C99A;
+    --perfil-laboratorio: #F8DDE3;       --perfil-laboratorio-borde: #E3AAB7;
+    /* LT251 y V2455: la malla impresa no les asigna perfil. */
+    --perfil-ninguno: #ECEEF1;           --perfil-ninguno-borde: #C9CED6;
+
+    --pildora: #EEF2F8;                  /* fondo claro de "Opciones avanzadas" y hover */
 }
 
 /* ==========================================================================
@@ -137,7 +140,7 @@ body.tema-b {
     min-height: 44px;
     padding: 0.7rem 1rem;
     border-radius: 999px;
-    background: #EEF2F8;
+    background: var(--pildora);
     color: var(--marino);                          /* 10.2:1 sobre #EEF2F8 */
 }
 .tema-b #opcionesAvanzadas > :not(summary) {
@@ -236,7 +239,9 @@ body.tema-b {
     cursor: pointer;
     transition: background-color 0.15s;
 }
-.malla-semestre-boton:hover { background-color: var(--perfil-inicial); }
+/* Hover en gris azulado neutro: con los colores nuevos, --perfil-inicial es amarillo
+   y se confundiría con el mostaza de "semestre completo". */
+.malla-semestre-boton:hover { background-color: var(--pildora); }
 /* Contorno marino (no mostaza) para que se vea también sobre el fondo mostaza. */
 .malla-semestre-boton:focus-visible { outline: 3px solid var(--marino); outline-offset: 2px; }
 
@@ -245,6 +250,18 @@ body.tema-b {
     background-color: var(--mostaza);
     color: var(--texto);
 }
+
+/* Diseño B: los semestres en Graduate, como en el mockup. Graduate trae un solo grosor,
+   por eso font-weight 400 (con 700 el navegador la engrosaría artificialmente). */
+.tema-b .malla-semestre-boton {
+    font-family: Graduate, Georgia, serif;
+    font-weight: 400;
+    font-size: 0.8125rem;                          /* 13 px */
+    letter-spacing: 1px;
+}
+/* Palomita al completar el semestre: así "completo" no depende solo del color mostaza.
+   Texto alternativo vacío porque aria-pressed ya lo anuncia. */
+.tema-b .malla-semestre-boton[aria-pressed="true"]::after { content: " ✓"; content: " ✓" / ""; }
 
 /* Cada materia es un <button>. El estado "elegida" sale de aria-pressed: así el
    mismo atributo que leen los lectores de pantalla es el que pinta el botón. */
@@ -289,6 +306,21 @@ body.tema-b {
 .perfil-egreso      { background-color: var(--perfil-egreso); }
 .perfil-laboratorio { background-color: var(--perfil-laboratorio); }
 .perfil-ninguno     { background-color: var(--perfil-ninguno); }
+
+/* Borde por perfil, solo arriba, derecha y abajo: el izquierdo es la franja de área.
+   Con "border-color" (que pesa más que .area-*) se borraría esa franja. */
+.malla-materia.perfil-inicial     { border-top-color: var(--perfil-inicial-borde);     border-right-color: var(--perfil-inicial-borde);     border-bottom-color: var(--perfil-inicial-borde); }
+.malla-materia.perfil-intermedio  { border-top-color: var(--perfil-intermedio-borde);  border-right-color: var(--perfil-intermedio-borde);  border-bottom-color: var(--perfil-intermedio-borde); }
+.malla-materia.perfil-egreso      { border-top-color: var(--perfil-egreso-borde);      border-right-color: var(--perfil-egreso-borde);      border-bottom-color: var(--perfil-egreso-borde); }
+.malla-materia.perfil-laboratorio { border-top-color: var(--perfil-laboratorio-borde); border-right-color: var(--perfil-laboratorio-borde); border-bottom-color: var(--perfil-laboratorio-borde); }
+.malla-materia.perfil-ninguno     { border-top-color: var(--perfil-ninguno-borde);     border-right-color: var(--perfil-ninguno-borde);     border-bottom-color: var(--perfil-ninguno-borde); }
+
+/* La muestra de la leyenda lleva el mismo borde que la materia. */
+.leyenda-fondo.perfil-inicial     { border-color: var(--perfil-inicial-borde); }
+.leyenda-fondo.perfil-intermedio  { border-color: var(--perfil-intermedio-borde); }
+.leyenda-fondo.perfil-egreso      { border-color: var(--perfil-egreso-borde); }
+.leyenda-fondo.perfil-laboratorio { border-color: var(--perfil-laboratorio-borde); }
+.leyenda-fondo.perfil-ninguno     { border-color: var(--perfil-ninguno-borde); }
 
 /* Franja izquierda por área */
 .area-diseno_software { border-left-color: var(--marino); }
