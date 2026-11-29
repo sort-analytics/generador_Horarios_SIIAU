@@ -22,6 +22,61 @@
     --perfil-ninguno: #ECEEF1;    /* LT251: la malla impresa no le asigna perfil */
 }
 
+/* ==========================================================================
+   Diseño B — base (fondo, tipografías, ancho, encabezado)
+
+   Cómo convive con Tailwind sin tocar sus clases en index.html:
+   todas las reglas empiezan con .tema-b (la clase del <body>). Una utilidad de Tailwind
+   como .bg-gray-100 pesa 1 clase; "body.tema-b" o ".tema-b header h1" pesan más, así que
+   ganan aunque Tailwind por CDN inserte sus estilos después de este archivo. Sin !important.
+   ========================================================================== */
+
+body.tema-b {
+    background-color: #ffffff;                       /* gana a .bg-gray-100 */
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;   /* gana a .font-sans */
+    color: var(--texto);                             /* gana a .text-gray-800 */
+}
+
+/* Contenido más angosto que max-w-7xl (1280 px): deja orillas libres para los parches. */
+.tema-b .max-w-7xl {
+    max-width: 1080px;
+}
+
+/* Encabezado centrado, sin la línea inferior. */
+.tema-b header {
+    text-align: center;
+    border-bottom: 0;
+    padding-top: 1.5rem;
+}
+
+/* "SORT-ANALYTICS" sobre el título. En el HTML va escrito normal ("Sort-Analytics")
+   y aquí se pasa a mayúsculas: así un lector de pantalla no lo deletrea. */
+.tema-b .tema-ceja {
+    margin: 0 0 0.6rem;
+    font-family: Graduate, Georgia, serif;
+    font-size: 0.875rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--vino);                              /* 10.2:1 sobre blanco */
+}
+
+.tema-b header h1 {
+    font-family: Graduate, Georgia, serif;
+    font-weight: 400;                                /* Graduate solo trae un grosor */
+    /* 48 px en escritorio como el mockup; en celular baja hasta 32 px para no
+       partir el título en demasiadas líneas. */
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 3rem);
+    line-height: 1.05;
+    color: var(--marino);                            /* 11.5:1 sobre blanco */
+}
+
+.tema-b header p:not(.tema-ceja) {
+    max-width: 560px;
+    margin: 0.75rem auto 0;
+    font-size: 1.0625rem;                            /* 17 px */
+    color: var(--texto-suave);
+}
+
 /* ---------- Malla curricular ---------- */
 
 /* En celular la malla no se encoge: se desplaza horizontal dentro de su caja,
