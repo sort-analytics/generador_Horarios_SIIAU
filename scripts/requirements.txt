@@ -1,0 +1,2 @@
+# Solo para scripts/convertir_carreras.py (no lo instala Vercel: la API usa el requirements.txt de la raíz).
+openpyxl==3.1.5

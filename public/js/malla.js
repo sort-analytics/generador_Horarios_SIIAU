@@ -214,9 +214,29 @@ function construirMalla(malla) {
 
 // Fuera de CUCEI la malla no aplica (centro.js muestra el aviso para agregar por clave).
 // Las materias que ya estaban elegidas se quedan en materiasSet: siguen siendo claves válidas.
+// Una sola función decide qué se ve en la tarjeta, con dos datos:
+//   - ¿la carrera elegida tiene malla? (data-malla de su <option>)
+//   - ¿el centro es CUCEI? (la malla de ICOM es de su plan en CUCEI)
+// El selector de carrera nunca se oculta: con 50+ carreras el alumno siempre debe poder cambiarla.
 function actualizarVisibilidadMalla() {
-    const centro = document.getElementById('centro').value;
-    document.getElementById('malla').hidden = centro !== CENTRO_DE_LA_MALLA;
+    const opcion = document.getElementById('carrera').selectedOptions[0];
+    const tieneMalla = Boolean(opcion && opcion.dataset.malla);
+    const centroDeLaMalla = document.getElementById('centro').value === CENTRO_DE_LA_MALLA;
+    const verMalla = tieneMalla && centroDeLaMalla;
+
+    document.getElementById('mallaContenido').hidden = !verMalla;
+    document.getElementById('mallaInstrucciones').hidden = !verMalla;
+    // Sin malla se muestra la búsqueda en sus materias (js/busqueda.js) y el título lo dice.
+    document.getElementById('busquedaMaterias').hidden = tieneMalla;
+    document.getElementById('mallaTitulo').textContent =
+        tieneMalla ? '1. Toca tus materias en la malla' : '1. Busca tus materias';
+}
+
+// Al cambiar de carrera: si tiene malla se carga su archivo; en todo caso se ajusta qué se ve.
+function alCambiarCarrera() {
+    const opcion = document.getElementById('carrera').selectedOptions[0];
+    if (opcion && opcion.dataset.malla) cargarMalla(opcion.dataset.malla);
+    actualizarVisibilidadMalla();
 }
 
 // ---------- Arranque ----------
@@ -247,9 +267,8 @@ function iniciarMalla() {
     actualizarVisibilidadMalla();
     document.getElementById('centro').addEventListener('change', actualizarVisibilidadMalla);
 
-    const selectCarrera = document.getElementById('carrera');
-    selectCarrera.addEventListener('change', () => cargarMalla(selectCarrera.value));
-    cargarMalla(selectCarrera.value);
+    document.getElementById('carrera').addEventListener('change', alCambiarCarrera);
+    alCambiarCarrera();   // carga la malla de la carrera inicial (ICOM)
 }
 
 // Se carga al final del <body>: el contenedor ya existe. El fetch es asíncrono, así que
