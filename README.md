@@ -19,14 +19,15 @@ El backend está desarrollado en **Python con FastAPI** (`api/index.py`). Se enc
 
 ## 🖥️ Frontend
 
-Página de un solo archivo (`public/index.html`, Tailwind por CDN) con el código nuevo en archivos aparte: `public/js/` (ciclo, centro, preferencias, malla, aviso y parches), `public/css/tema.css` (diseño), `public/mallas/` (mallas por carrera) y `public/img/parches/` (decoración).
+Página de un solo archivo (`public/index.html`, Tailwind por CDN) con el código nuevo en archivos aparte: `public/js/` (ciclo, centro, preferencias, malla, carreras, búsqueda, aviso y parches), `public/css/tema.css` (diseño), `public/mallas/` (mallas clicables), `public/carreras/` (carreras y materias de la oferta), `public/img/parches/` (decoración) y `scripts/` (convierte los Excel de carreras).
 
 ### Cómo elegir materias
 
 - **Toca una materia en la malla** para agregarla o quitarla. Las elegidas se ven en azul marino y aparecen en "2. Tu selección".
 - **Toca el encabezado de un semestre** (SEM I…IX) para agregar todas sus materias. Si ya estaban todas, las quita. Se pinta mostaza cuando el semestre está completo.
 - Las materias de los **módulos** se eligen en la tarjeta de módulos. Las que aún no tienen clave confirmada aparecen como "sin clave".
-- Para una materia que no está en la malla (otra carrera, otro centro), abre **"Agrégala por clave"**.
+- **Si tu carrera no tiene malla** (todas menos ICOM), aparece **"1. Busca tus materias"**: escribe parte del nombre o la clave (sin importar acentos ni mayúsculas; varias palabras en cualquier orden, como "calc dif") y toca la materia. Si queda una sola, Enter la agrega.
+- Para una materia que no aparece (otro centro, otra carrera), abre **"¿No la encuentras? Agrégala por clave"**.
 - El generador acepta **máximo 10 materias**. El contador ("x de 10") avisa si te pasas.
 
 ### Ciclo automático
@@ -72,7 +73,28 @@ python -m uvicorn servidor_local:local --reload
 
 Abre http://127.0.0.1:8000 y recarga con **Ctrl+Shift+R** después de cada cambio: `StaticFiles` no manda `cache-control` y el navegador puede usar JS viejo. Si el ciclo automático todavía no tiene horarios, usa el anterior (por ejemplo, 202620) para ver calendarios con clases.
 
-### Cómo agregar una carrera
+### Cómo actualizar las carreras (Excel → JSON)
+
+El selector de carrera se llena con `public/carreras/cucei.json`: ICOM tiene malla clicable y las demás muestran la búsqueda sobre sus materias. Ese JSON lo genera `scripts/convertir_carreras.py` a partir de los Excel del equipo: un archivo por carrera con la hoja `Materias_Unicas` y las columnas `centro, ciclo, carrera, codigo, nombre`. **Los Excel no se suben al repo.**
+
+```bash
+pip install -r scripts/requirements.txt   # solo openpyxl; aparte del requirements.txt de la API
+python scripts/convertir_carreras.py "ruta/a/carreras-xlsx" --solo-revisar   # solo muestra el reporte
+python scripts/convertir_carreras.py "ruta/a/carreras-xlsx"                  # escribe public/carreras/cucei.json
+```
+
+- **Lee el reporte antes de hacer commit.**
+  - En "SE LIMPIÓ" van las correcciones obvias: filas vacías, encabezados repetidos, espacios, claves en minúsculas y duplicados idénticos.
+  - En "SE DEJÓ FUERA" va lo dudoso: claves con forma rara, materias sin nombre, filas de otra carrera, una clave con dos nombres, centros desconocidos y archivos vacíos.
+  - El script no inventa nada: si algo queda fuera, se corrige en el Excel y se vuelve a correr.
+- **Centro desconocido:** agrega sus siglas y su código (el del selector de centro) al diccionario `CENTROS` del script.
+- **Revisa el `git diff`.** El JSON sale idéntico si los Excel no cambian (va ordenado y sin fecha), así que el diff solo muestra carreras o materias que de verdad cambiaron.
+- **No edites el JSON a mano:** se pierde la próxima vez que se corra el script. Los nombres van tal cual SIIAU (mayúsculas, sin acentos, a veces cortados).
+- **El ciclo:** hoy los datos son la oferta 2026B. El selector lo dice ("Materias en la oferta 2026B") con el ciclo que traiga el JSON.
+
+### Cómo agregar la malla de una carrera
+
+Todas las carreras del JSON ya aparecen en el selector con búsqueda. Para darle a una **malla clicable** como la de ICOM:
 
 1. **Crea `public/mallas/<clave en minúsculas>.json`** (por ejemplo, `info.json`) con este formato:
 
@@ -116,4 +138,4 @@ Abre http://127.0.0.1:8000 y recarga con **Ctrl+Shift+R** después de cada cambi
    - **Confirmación:** la oferta de SIIAU (consulta pública). Cada clave debería tener secciones en algún ciclo reciente.
    - Revisa que materias + módulos que se cursan + actividades sumen `creditos_totales`.
 
-3. **Habilítala en `public/index.html`**: en `<select id="carrera">`, la opción con `value` = clave en mayúsculas, sin `disabled`. `js/malla.js` carga `mallas/<value en minúsculas>.json` y no hay que cambiar más código.
+3. **Vuelve a correr `scripts/convertir_carreras.py`.** El script ve `public/mallas/<clave>.json`, le pone `"malla"` a esa carrera en `cucei.json` y el selector la pasa al grupo "Con malla curricular". No hay que tocar `index.html`: `js/malla.js` carga `mallas/<malla>.json` al elegirla.
