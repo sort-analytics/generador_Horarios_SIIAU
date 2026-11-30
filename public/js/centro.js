@@ -1,5 +1,5 @@
 // Centro universitario: el selector está en "Opciones avanzadas" con CUCEI ("D") elegido.
-// Este archivo solo mantiene al día el resumen y avisa cuando la malla no aplica.
+// Este archivo mantiene al día el resumen y aclara dónde aplica la malla local.
 
 // La malla curricular que mostramos es del plan de CUCEI.
 const CENTRO_DE_LA_MALLA = 'D';
@@ -19,13 +19,9 @@ function actualizarCentro() {
 
     document.getElementById('centroResumen').textContent = nombreCortoCentro(opcion.textContent);
 
-    // Fuera de CUCEI la malla no corresponde: se muestra el aviso para agregar por clave.
+    // Fuera de CUCEI la malla local no corresponde; las carreras y oferta se consultan a SIIAU.
     const esOtroCentro = select.value !== CENTRO_DE_LA_MALLA;
     document.getElementById('avisoCentro').classList.toggle('hidden', !esOtroCentro);
-
-    // Sin malla, agregar por clave es la única forma: se abre para que no haya que buscarlo.
-    // Solo se abre (no se cierra al volver a CUCEI) para no esconder lo que el alumno escribía.
-    if (esOtroCentro) document.getElementById('agregarPorClave').open = true;
 }
 
 // Este script se carga al final del <body>, así que el <select> ya existe.

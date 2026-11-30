@@ -5,12 +5,14 @@ from typing import Dict, List, Optional, Set, Tuple, Union
 import requests
 import re
 import unicodedata
+from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 
 app = FastAPI(title="SIIAU Oferta Académica API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 URL_SIIAU = "https://siiauescolar.siiau.udg.mx/wal/sspseca.consulta_oferta"
+URL_LISTA_CARRERAS = "https://siiauescolar.siiau.udg.mx/wal/sspseca.lista_carreras"
 FALLBACK_CENTROS = [
     {"val": "A", "text": "A - Centro Universitario de Arte, Arquitectura y Diseño (CUAAD)"},
     {"val": "B", "text": "B - Centro Universitario de Ciencias Biológicas y Agropecuarias (CUCBA)"},
@@ -102,11 +104,19 @@ def puntuar_horario(secciones: List[dict], profesores_deseados: Set[str]) -> dic
             fin_anterior = max(fin_anterior, fin)
     coincidencias = sum(1 for prof in profesores_deseados if any(prof in p for p in profesores))
     lugares = sum(1 for sec in secciones if sec.get("disponibles", 0) > 0)
-    score = huecos + amplitud * 0.05 + len(por_dia) * 25 - coincidencias * 120 - lugares * 5
-    return {"puntuacion": round(score, 2), "minutos_libres": huecos, "dias_con_clase": len(por_dia), "minutos_de_jornada": amplitud, "profesores_deseados_encontrados": coincidencias}
+    cupos_disponibles = sum(max(0, sec.get("disponibles", 0)) for sec in secciones)
+    # Un desempate pequeño favorece horarios con más lugares reportados sin dominar los demás criterios.
+    score = huecos + amplitud * 0.05 + len(por_dia) * 25 - coincidencias * 120 - lugares * 5 - min(cupos_disponibles, 100) * 0.1
+    return {"puntuacion": round(score, 2), "minutos_libres": huecos, "dias_con_clase": len(por_dia), "minutos_de_jornada": amplitud, "profesores_deseados_encontrados": coincidencias, "cupos_disponibles": cupos_disponibles}
 
-def extraer_oferta_siiau(ciclo: str, centro: str, materia: str):
-    payload = {'ciclop': ciclo, 'cup': centro, 'crsep': materia.upper(), 'ordenp': '0', 'mostrarp': '1000'}
+def extraer_oferta_siiau(ciclo: str, centro: str, materia: Optional[str] = None,
+                         carrera: Optional[str] = None, nombre_carrera: Optional[str] = None):
+    payload = {'ciclop': ciclo, 'cup': centro, 'ordenp': '0', 'mostrarp': '1000'}
+    if materia:
+        payload['crsep'] = materia.upper()
+    if carrera and nombre_carrera:
+        payload['majrp'] = carrera.upper()
+        payload['majrdescp'] = nombre_carrera.upper()
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Content-Type': 'application/x-www-form-urlencoded'}
     try:
         response = requests.post(URL_SIIAU, data=payload, headers=headers, timeout=10)
@@ -153,6 +163,84 @@ def extraer_oferta_siiau(ciclo: str, centro: str, materia: str):
 @app.get("/api/opciones")
 @app.get("/opciones")
 def obtener_opciones(): return {"ciclos": FALLBACK_CICLOS, "centros": FALLBACK_CENTROS}
+
+
+def cargar_carreras_siiau(centro: str) -> List[dict]:
+    """Lee las claves y descripciones de carreras del catálogo oficial SIIAU."""
+    if centro not in {str(item["val"]) for item in FALLBACK_CENTROS}:
+        raise HTTPException(status_code=422, detail="Centro universitario no reconocido.")
+    try:
+        response = requests.get(URL_LISTA_CARRERAS, params={"cup": centro}, timeout=15)
+        response.raise_for_status()
+        response.encoding = "latin-1"
+    except requests.RequestException as exc:
+        raise HTTPException(status_code=503, detail=f"No se pudo consultar el catálogo de carreras SIIAU: {exc}")
+
+    soup = BeautifulSoup(response.text, "html.parser")
+    carreras, claves_vistas = [], set()
+    for enlace in soup.find_all("a", href=True):
+        match = re.search(r"asigna\(\s*'([^']+)'\s*,\s*'([^']*)'\s*\)", enlace["href"])
+        if not match:
+            continue
+        clave = enlace.get_text(strip=True).upper() or match.group(1).upper()
+        fila = enlace.find_parent("tr")
+        celdas = fila.find_all("td", recursive=False) if fila else []
+        nombre = celdas[1].get_text(" ", strip=True) if len(celdas) > 1 else match.group(2).strip()
+        if clave and nombre and clave not in claves_vistas:
+            carreras.append({"clave": clave, "nombre": nombre})
+            claves_vistas.add(clave)
+    return carreras
+
+
+@app.get("/api/carreras")
+@app.get("/carreras")
+def obtener_carreras(centro: str = Query(...)):
+    carreras = cargar_carreras_siiau(centro)
+    return {"centro": centro, "total_carreras": len(carreras), "carreras": carreras}
+
+
+@app.get("/api/carreras/materias")
+@app.get("/carreras/materias")
+def obtener_materias_carrera(
+    centro: str = Query(...),
+    ciclo: str = Query(...),
+    carrera: str = Query(...),
+    nombre_carrera: str = Query(...),
+):
+    if centro not in {str(item["val"]) for item in FALLBACK_CENTROS}:
+        raise HTTPException(status_code=422, detail="Centro universitario no reconocido.")
+    if not re.fullmatch(r"[A-Z0-9]{2,10}", carrera.upper()):
+        raise HTTPException(status_code=422, detail="Clave de carrera inválida.")
+    if not nombre_carrera.strip() or len(nombre_carrera) > 80:
+        raise HTTPException(status_code=422, detail="Descripción de carrera inválida.")
+
+    secciones = extraer_oferta_siiau(
+        ciclo, centro, carrera=carrera, nombre_carrera=nombre_carrera
+    )
+    materias = {}
+    for seccion in secciones:
+        clave = seccion["clave"]
+        if clave not in materias:
+            materias[clave] = {
+                "clave": clave,
+                "nombre": seccion["materia"],
+                "secciones": 0,
+                "secciones_disponibles": 0,
+                "cupos_disponibles": 0,
+            }
+        materias[clave]["secciones"] += 1
+        disponibles = max(0, seccion.get("disponibles", 0))
+        if disponibles > 0:
+            materias[clave]["secciones_disponibles"] += 1
+            materias[clave]["cupos_disponibles"] += disponibles
+    return {
+        "centro": centro,
+        "ciclo": ciclo,
+        "carrera": carrera.upper(),
+        "nombre_carrera": nombre_carrera,
+        "total_materias": len(materias),
+        "materias": list(materias.values()),
+    }
 
 @app.get("/")
 @app.get("/api")
@@ -212,6 +300,7 @@ class GenerarHorariosRequest(BatchQuery):
     hora_fin: Optional[str] = None
     profesores_deseados: List[str] = Field(default_factory=list)
     profesores_excluidos: List[str] = Field(default_factory=list)
+    solo_cupos_disponibles: bool = True
     max_resultados: int = 20
 
     @field_validator('dias_disponibles', mode='before')
@@ -243,11 +332,12 @@ def normalizar_dias(dias: Optional[List[str]]) -> Optional[Set[str]]:
         normalizados.add(dia)
     return normalizados
 
-def generar_combinaciones(materias: List[str], resultados: dict, dias: Optional[Set[str]], inicio: Optional[int], fin: Optional[int], excluidos: Set[str], deseados: Set[str], limite: int) -> Tuple[List[dict], int, bool]:
+def generar_combinaciones(materias: List[str], resultados: dict, dias: Optional[Set[str]], inicio: Optional[int], fin: Optional[int], excluidos: Set[str], deseados: Set[str], limite: int, solo_cupos_disponibles: bool = True) -> Tuple[List[dict], int, bool]:
     opciones = []
     for materia in materias:
         candidatas = []
         for sec in resultados.get(materia, []):
+            if solo_cupos_disponibles and sec.get("disponibles", 0) <= 0: continue
             profes = [p.casefold() for p in sec.get("profesores", [])]
             if any(excluido in p for excluido in excluidos for p in profes): continue
             if seccion_cumple_disponibilidad(sec, dias, inicio, fin): candidatas.append(sec)
@@ -316,12 +406,44 @@ def generar_horarios(query: GenerarHorariosRequest):
     if query.hora_inicio and inicio is None or query.hora_fin and fin is None: raise HTTPException(status_code=422, detail="Usa horas válidas en formato HH:MM, por ejemplo 08:00.")
     if inicio is not None and fin is not None and inicio >= fin: raise HTTPException(status_code=422, detail="hora_inicio debe ser anterior a hora_fin.")
     resultados = {m: extraer_oferta_siiau(query.ciclo, query.centro, m) for m in materias}
-    for materia, secciones in resultados.items(): validacion[materia] = {"valida": True, "estado": "con_oferta" if secciones else "sin_oferta", "total_secciones": len(secciones)}
+    for materia, secciones in resultados.items():
+        secciones_disponibles = [sec for sec in secciones if sec.get("disponibles", 0) > 0]
+        validacion[materia] = {
+            "valida": True,
+            "estado": "sin_oferta" if not secciones else (
+                "sin_cupo" if query.solo_cupos_disponibles and not secciones_disponibles else "con_oferta"
+            ),
+            "total_secciones": len(secciones),
+            "secciones_disponibles": len(secciones_disponibles),
+            "cupos_disponibles": sum(max(0, sec.get("disponibles", 0)) for sec in secciones),
+        }
     profesores_excluidos = {p.strip().casefold() for p in query.profesores_excluidos if p.strip()}
     profesores_deseados = {p.strip().casefold() for p in query.profesores_deseados if p.strip()}
-    horarios, evaluadas, limitada = generar_combinaciones(materias, resultados, dias, inicio, fin, profesores_excluidos, profesores_deseados, query.max_resultados)
+    horarios, evaluadas, limitada = generar_combinaciones(
+        materias, resultados, dias, inicio, fin, profesores_excluidos,
+        profesores_deseados, query.max_resultados, query.solo_cupos_disponibles
+    )
     for numero, horario in enumerate(horarios, 1): horario["numero"] = numero
-    return {"ciclo": query.ciclo, "centro": query.centro, "materias": materias, "validacion": validacion, "total_combinaciones_evaluadas": evaluadas, "busqueda_limitada": limitada, "total_horarios": len(horarios), "horarios": horarios, "mensaje": None if horarios else "No se encontró una combinación sin empalmes que cumpla los filtros."}
+    mensaje = None
+    if not horarios:
+        if query.solo_cupos_disponibles and any(item["estado"] == "sin_cupo" for item in validacion.values()):
+            mensaje = "SIIAU reporta secciones, pero al menos una materia no tiene cupos disponibles. Actualiza la oferta o desactiva el filtro de cupos para ver también secciones llenas."
+        else:
+            mensaje = "No se encontró una combinación sin empalmes que cumpla los filtros."
+    return {
+        "ciclo": query.ciclo,
+        "centro": query.centro,
+        "materias": materias,
+        "validacion": validacion,
+        "solo_cupos_disponibles": query.solo_cupos_disponibles,
+        "cupos_consultados_en_siiau": True,
+        "consultado_en": datetime.now(timezone.utc).isoformat(),
+        "total_combinaciones_evaluadas": evaluadas,
+        "busqueda_limitada": limitada,
+        "total_horarios": len(horarios),
+        "horarios": horarios,
+        "mensaje": mensaje,
+    }
 
 @app.post("/api/profesores")
 @app.post("/profesores")
@@ -345,6 +467,15 @@ async def vercel_get_dispatch(request: Request):
     path = request.query_params.get("path", "").strip("/")
     if path == "opciones": return obtener_opciones()
     params = request.query_params
+    if path == "carreras":
+        return obtener_carreras(centro=params.get("centro", "D"))
+    if path == "carreras/materias":
+        return obtener_materias_carrera(
+            centro=params.get("centro", "D"),
+            ciclo=params.get("ciclo", "202620"),
+            carrera=params.get("carrera", ""),
+            nombre_carrera=params.get("nombre_carrera", ""),
+        )
     return obtener_oferta(materia=params.get("materia"), ciclo=params.get("ciclo", "202620"), centro=params.get("centro", "D"))
 
 @app.post("/api/index.py")

@@ -96,7 +96,7 @@
                 <!-- Solo se muestra si eligen otro centro (lo controla js/centro.js). Va fuera del
                      <details> para que se vea aunque las opciones avanzadas estén cerradas. -->
                 <p id="avisoCentro" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3 text-sm" role="status">
-                    La malla es del plan de CUCEI y no aplica para otros centros: agrega tus materias por clave.
+                    La malla disponible corresponde a ICOM en CUCEI. En los demás centros, elige una carrera para consultar las materias que SIIAU oferta en el ciclo seleccionado.
                 </p>
 
                 <!-- Malla curricular: la arma js/malla.js con mallas/icom.json. -->
@@ -106,8 +106,8 @@
                         <h2 id="mallaTitulo" class="text-lg font-bold text-gray-800">1. Toca tus materias en la malla</h2>
                         <p id="mallaInstrucciones" class="text-sm text-gray-600">Malla de <span id="mallaCarrera">Ingeniería en Computación</span>. Toca una materia para agregarla o quitarla, o toca el semestre para elegir todas.</p>
                     </div>
-                    <!-- js/carreras.js llena este selector con carreras/cucei.json. La opción de ICOM
-                         queda escrita aquí para que la malla funcione aunque ese JSON no cargue.
+                    <!-- js/carreras.js llena este selector con las carreras oficiales de SIIAU. La opción de ICOM
+                         queda escrita aquí como respaldo para que la malla funcione aunque falle la API.
                          data-malla dice qué archivo de mallas/ cargar (vacío = carrera sin malla). -->
                     <div>
                         <label for="carrera" class="block text-sm font-semibold text-gray-700 mb-1">Carrera</label>
@@ -124,6 +124,8 @@
                         <input type="search" id="buscarMateria" autocomplete="off" placeholder="Ej. cálculo o IB056"
                                aria-controls="busquedaResultados" aria-describedby="busquedaEstado"
                                class="w-full min-h-[44px] border rounded-lg px-3 py-2 border-gray-300">
+                        <button id="actualizarOfertaCarrera" type="button" class="text-sm font-semibold text-blue-700 underline">Actualizar oferta y cupos</button>
+                        <p class="text-xs text-gray-500">Materias y cupos consultados a SIIAU; se vuelven a verificar al generar horarios.</p>
                         <p id="busquedaEstado" class="text-sm text-gray-600" role="status"></p>
                         <div id="busquedaResultados" class="busqueda-resultados"></div>
                     </div>
@@ -147,8 +149,8 @@
                     <p id="contadorMaterias" class="contador-materias" role="status"></p>
 
                     <!-- Escribir claves es la opción secundaria: lo normal es tocar la malla.
-                         Sirve para módulos, materias de otra carrera o si el centro no es CUCEI
-                         (en ese caso js/centro.js lo abre solo). Los ids no cambian, así que el
+                         Sirve para módulos o materias que no aparecen en la oferta de la carrera.
+                         Los ids no cambian, así que el
                          Enter y el pegar del script principal siguen funcionando. -->
                     <details id="agregarPorClave" class="mt-2">
                         <summary class="cursor-pointer text-sm text-gray-700 py-2">¿No la encuentras? <span class="font-semibold underline">Agrégala por clave</span></summary>
@@ -172,6 +174,10 @@
                     </summary>
                     <div class="space-y-4 mt-3">
                     <p class="text-xs text-gray-500">Los horarios se filtrarán con estos criterios y se ordenarán para favorecer jornadas compactas.</p>
+                    <label class="inline-flex items-start gap-2 text-sm text-gray-700">
+                        <input id="soloCuposDisponibles" type="checkbox" checked class="mt-0.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <span><strong>Usar solo secciones con cupo disponible</strong><span class="block text-xs text-gray-500">Los cupos se consultan en SIIAU cada vez que generas horarios. Desmarca para incluir también secciones llenas.</span></span>
+                    </label>
                     <fieldset>
                         <legend class="block text-sm font-semibold text-gray-700 mb-2">Días en los que puedes asistir</legend>
                         <div class="flex flex-wrap gap-x-5 gap-y-2">
@@ -228,7 +234,7 @@
 
         <div id="loading" class="hidden text-center py-8">
             <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700"></div>
-            <p class="mt-2 text-gray-600 font-medium">Consultando la oferta y generando horarios...</p>
+            <p class="mt-2 text-gray-600 font-medium">Consultando oferta y cupos actuales en SIIAU, y generando horarios...</p>
         </div>
 
         <div id="resultsContainer" class="space-y-6 hidden">
@@ -430,6 +436,7 @@
                         hora_fin: document.getElementById('horaFin').value || null,
                         profesores_deseados: profesoresDeseados,
                         profesores_excluidos: profesoresExcluidos,
+                        solo_cupos_disponibles: document.getElementById('soloCuposDisponibles').checked,
                         max_resultados: Number(document.getElementById('maxResultados').value)
                     })
                 });
@@ -455,31 +462,40 @@
 
         function renderValidationSummary(validacion) {
             const summary = document.getElementById('validationSummary');
-            const incidencias = Object.entries(validacion).filter(([, resultado]) =>
-                resultado.estado === 'clave_invalida' || resultado.estado === 'sin_oferta'
-            );
-
+            const entradas = Object.entries(validacion).filter(([, resultado]) => resultado.estado !== 'pendiente');
             summary.replaceChildren();
-            if (incidencias.length === 0) {
+            if (entradas.length === 0) {
                 summary.classList.add('hidden');
                 return;
             }
 
             const title = document.createElement('p');
             title.className = 'font-semibold mb-2';
-            title.textContent = 'Revisa estas materias:';
+            title.textContent = entradas.some(([, resultado]) => resultado.estado === 'clave_invalida')
+                ? 'Revisa estas materias:'
+                : 'Cupos consultados ahora en SIIAU:';
             summary.appendChild(title);
 
             const list = document.createElement('ul');
             list.className = 'list-disc pl-5 space-y-1';
-            incidencias.forEach(([materia, resultado]) => {
+            entradas.forEach(([materia, resultado]) => {
                 const item = document.createElement('li');
-                item.textContent = resultado.estado === 'clave_invalida'
-                    ? `${materia}: clave inválida. Usa entre 2 y 12 letras o números.`
-                    : `${materia}: no se encontró oferta en el ciclo y centro seleccionados.`;
+                if (resultado.estado === 'clave_invalida') {
+                    item.textContent = `${materia}: clave inválida. Usa entre 2 y 12 letras o números.`;
+                } else if (resultado.estado === 'sin_oferta') {
+                    item.textContent = `${materia}: no se encontró oferta en el ciclo y centro seleccionados.`;
+                } else if (resultado.estado === 'sin_cupo') {
+                    item.textContent = `${materia}: ${resultado.total_secciones} grupos ofertados, todos llenos (0 cupos disponibles).`;
+                } else {
+                    item.textContent = `${materia}: ${resultado.secciones_disponibles} ${resultado.secciones_disponibles === 1 ? 'grupo' : 'grupos'} con cupo · ${resultado.cupos_disponibles} lugares disponibles.`;
+                }
                 list.appendChild(item);
             });
             summary.appendChild(list);
+            const nota = document.createElement('p');
+            nota.className = 'mt-2 text-xs text-gray-600';
+            nota.textContent = 'La disponibilidad puede cambiar antes de la inscripción; SIIAU es la fuente consultada.';
+            summary.appendChild(nota);
             summary.classList.remove('hidden');
         }
 
@@ -514,8 +530,9 @@
             const container = document.getElementById('tablesContainer');
             const horarios = data.horarios || [];
             document.getElementById('resultsHeader').textContent = `${horarios.length} horario(s) compatible(s)`;
+            const consultado = data.consultado_en ? new Date(data.consultado_en).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
             document.getElementById('resultsSubheader').textContent =
-                `${(data.materias || []).join(', ')} · ${data.total_combinaciones_evaluadas || 0} combinaciones compatibles revisadas`;
+                `${(data.materias || []).join(', ')} · ${data.total_combinaciones_evaluadas || 0} combinaciones compatibles revisadas${consultado ? ` · cupos consultados en SIIAU a las ${consultado}` : ''}`;
 
             if (data.mensaje) {
                 const message = document.getElementById('generatorMessage');
@@ -583,6 +600,9 @@
             // 4. Etiqueta Pocos Días
             if (horario.dias_con_clase <= 3) {
                 badgesContainer.appendChild(crearBadge('🏖️ Pocos días', 'bg-blue-100 text-blue-800 border-blue-300'));
+            }
+            if (Number.isFinite(horario.cupos_disponibles)) {
+                badgesContainer.appendChild(crearBadge(`🎟️ ${horario.cupos_disponibles} cupos`, 'bg-teal-100 text-teal-800 border-teal-300'));
             }
 
             leftContainer.appendChild(titleRow);
@@ -670,8 +690,10 @@
                         const professor = document.createElement('span');
                         professor.textContent = (seccion.profesores || []).join(', ') || 'Sin profesor registrado';
                         const room = document.createElement('span');
-                        room.textContent = [reunion.edificio, reunion.aula].filter(Boolean).join(' · ');
-                        event.append(subject, time, professor, room);
+                        room.textContent = [reunion.edificio, reunion.aula].filter(Boolean).join(' · ') || 'Aula no registrada';
+                        const seats = document.createElement('span');
+                        seats.textContent = `Cupos: ${seccion.disponibles ?? 0} de ${seccion.cupo ?? '—'}`;
+                        event.append(subject, time, professor, room, seats);
                         diasColumna[diaIndex].appendChild(event);
                     });
                 });
@@ -690,7 +712,7 @@
                 swatch.className = 'w-3 h-3 rounded-sm';
                 swatch.style.backgroundColor = COLORES_MATERIA[index % COLORES_MATERIA.length][1];
                 const label = document.createElement('span');
-                label.textContent = `${seccion.clave || ''} · NRC ${seccion.nrc || '—'} · ${seccion.seccion || ''}`;
+                label.textContent = `${seccion.clave || ''} · NRC ${seccion.nrc || '—'} · ${seccion.seccion || ''} · ${seccion.disponibles ?? 0}/${seccion.cupo ?? '—'} cupos`;
                 item.append(swatch, label);
                 legend.appendChild(item);
             });

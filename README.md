@@ -6,14 +6,16 @@ Aplicación web para generar horarios óptimos en el CUCEI (UDG) sin empalmes, b
 
 El backend está desarrollado en **Python con FastAPI** (`api/index.py`). Se encarga de procesar la información y se divide en los siguientes módulos:
 
-1. **Scraping (`extraer_oferta_siiau`)**: Se conecta a la página de SIIAU para extraer materias, NRC, profesores, horarios y cupos disponibles.
+1. **Consulta a SIIAU (`extraer_oferta_siiau`)**: Se conecta a la página de SIIAU para extraer materias, NRC, profesores, horarios y cupos disponibles. La disponibilidad se vuelve a consultar al generar cada propuesta.
 2. **Estandarización de datos (T05)**: Clasifica las secciones en `status: "disponible"` o `"lleno"` y agrega el campo `tipo: "seccion"` para unificar el JSON que consume el frontend.
 3. **Validación de Filtros (T09)**: Utiliza validadores de Pydantic (`field_validator`) para limpiar y asegurar que los días, horas y profesores lleguen en el formato correcto antes de procesarlos.
-4. **Algoritmo Generador (`generar_combinaciones`)**: Realiza una búsqueda combinatoria (backtracking) para armar horarios sin empalmes, aplicando filtros de disponibilidad.
+4. **Algoritmo Generador (`generar_combinaciones`)**: Realiza una búsqueda combinatoria (backtracking) para armar horarios sin empalmes, aplicando filtros de disponibilidad y, por defecto, excluyendo secciones llenas.
 5. **Clasificación (`puntuar_horario`)**: Calcula la calidad del horario penalizando tiempos muertos (huecos) y premiando a los profesores deseados.
 
 ## 🔌 Endpoints principales
 - `GET /api/oferta`: Consulta las secciones de una materia.
+- `GET /api/carreras?centro=D`: Lee las carreras registradas en el catálogo SIIAU del centro.
+- `GET /api/carreras/materias`: Consulta las materias ofertadas para una carrera y ciclo, con conteo de grupos y cupos.
 - `POST /api/materias/validar`: Revisa si las claves existen en la oferta.
 - `POST /api/horarios/generar`: Genera los horarios finales sin empalmes.
 
@@ -26,7 +28,8 @@ Página de un solo archivo (`public/index.html`, Tailwind por CDN) con el códig
 - **Toca una materia en la malla** para agregarla o quitarla. Las elegidas se ven en azul marino y aparecen en "2. Tu selección".
 - **Toca el encabezado de un semestre** (SEM I…IX) para agregar todas sus materias. Si ya estaban todas, las quita. Se pinta mostaza cuando el semestre está completo.
 - Las materias de los **módulos** se eligen en la tarjeta de módulos. Las que aún no tienen clave confirmada aparecen como "sin clave".
-- **Si tu carrera no tiene malla** (todas menos ICOM), aparece **"1. Busca tus materias"**: escribe parte del nombre o la clave (sin importar acentos ni mayúsculas; varias palabras en cualquier orden, como "calc dif") y toca la materia. Si queda una sola, Enter la agrega.
+- **Si tu carrera no tiene malla** (todas menos ICOM en CUCEI), aparece **"1. Busca tus materias"** con la oferta actual de SIIAU para el centro y ciclo seleccionados: escribe parte del nombre o la clave (sin importar acentos ni mayúsculas; varias palabras en cualquier orden, como "calc dif") y toca la materia. Se muestran los grupos y cupos agregados por materia; el botón de actualizar vuelve a consultar SIIAU.
+- Al generar, SIIAU se consulta de nuevo por cada materia. Por defecto, los horarios solo usan secciones con cupos positivos, y el calendario muestra los cupos restantes y el total registrado. Se puede desactivar el filtro para incluir secciones llenas.
 - Para una materia que no aparece (otro centro, otra carrera), abre **"¿No la encuentras? Agrégala por clave"**.
 - El generador acepta **máximo 10 materias**. El contador ("x de 10") avisa si te pasas.
 
@@ -73,9 +76,9 @@ python -m uvicorn servidor_local:local --reload
 
 Abre http://127.0.0.1:8000 y recarga con **Ctrl+Shift+R** después de cada cambio: `StaticFiles` no manda `cache-control` y el navegador puede usar JS viejo. Si el ciclo automático todavía no tiene horarios, usa el anterior (por ejemplo, 202620) para ver calendarios con clases.
 
-### Cómo actualizar las carreras (Excel → JSON)
+### Malla local de CUCEI (Excel → JSON)
 
-El selector de carrera se llena con `public/carreras/cucei.json`: ICOM tiene malla clicable y las demás muestran la búsqueda sobre sus materias. Ese JSON lo genera `scripts/convertir_carreras.py` a partir de los Excel del equipo: un archivo por carrera con la hoja `Materias_Unicas` y las columnas `centro, ciclo, carrera, codigo, nombre`. **Los Excel no se suben al repo.**
+El catálogo de carreras para todos los centros se consulta en SIIAU. `public/carreras/cucei.json` se conserva para la malla local ICOM y como respaldo si falla SIIAU en CUCEI. Las materias de las carreras sin malla salen de la oferta pública del ciclo seleccionado; no representan el plan curricular completo. Ese JSON de respaldo se genera con `scripts/convertir_carreras.py` a partir de los Excel del equipo: un archivo por carrera con la hoja `Materias_Unicas` y las columnas `centro, ciclo, carrera, codigo, nombre`. **Los Excel no se suben al repo.**
 
 ```bash
 pip install -r scripts/requirements.txt   # solo openpyxl; aparte del requirements.txt de la API
@@ -90,7 +93,7 @@ python scripts/convertir_carreras.py "ruta/a/carreras-xlsx"                  # e
 - **Centro desconocido:** agrega sus siglas y su código (el del selector de centro) al diccionario `CENTROS` del script.
 - **Revisa el `git diff`.** El JSON sale idéntico si los Excel no cambian (va ordenado y sin fecha), así que el diff solo muestra carreras o materias que de verdad cambiaron.
 - **No edites el JSON a mano:** se pierde la próxima vez que se corra el script. Los nombres van tal cual SIIAU (mayúsculas, sin acentos, a veces cortados).
-- **El ciclo:** hoy los datos son la oferta 2026B. El selector lo dice ("Materias en la oferta 2026B") con el ciclo que traiga el JSON.
+- El JSON de CUCEI contiene datos de referencia y no actualiza las carreras/cursos de SIIAU.
 
 ### Cómo agregar la malla de una carrera
 

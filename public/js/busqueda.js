@@ -11,6 +11,7 @@ function normalizarBusqueda(texto) {
 
 // Carrera que se está mostrando (para el texto de estado).
 let carreraEnBusqueda = null;
+const materiasOfertaEnCurso = new Map();
 
 function crearBotonBusqueda(materia) {
     const boton = document.createElement('button');
@@ -26,7 +27,9 @@ function crearBotonBusqueda(materia) {
     nombre.textContent = materia.nombre;   // tal cual SIIAU (mayúsculas, sin acentos)
     const datos = document.createElement('span');
     datos.className = 'malla-datos';
-    datos.textContent = materia.clave;
+    const secciones = Number(materia.secciones || 0);
+    const cupos = Number(materia.cupos_disponibles || 0);
+    datos.textContent = `${materia.clave} · ${secciones} ${secciones === 1 ? 'grupo' : 'grupos'} · ${cupos} ${cupos === 1 ? 'cupo disponible' : 'cupos disponibles'}`;
     boton.append(nombre, datos);
 
     boton.addEventListener('click', () => alternarMateria(materia.clave));
@@ -49,7 +52,11 @@ function filtrarBusqueda() {
 
     const total = botones.length;
     const estado = document.getElementById('busquedaEstado');
-    if (palabras.length === 0) {
+    if (total === 0) {
+        estado.textContent = carreraEnBusqueda
+            ? `SIIAU no reporta materias ofertadas para ${carreraEnBusqueda.clave} en el ciclo ${carreraEnBusqueda.ciclo}.`
+            : '';
+    } else if (palabras.length === 0) {
         const c = carreraEnBusqueda;
         estado.textContent = `${total} ${total === 1 ? 'materia' : 'materias'} de ${c.clave} en la oferta ${c.ciclo}. Toca una para agregarla.`;
     } else if (visibles === 0) {
@@ -59,20 +66,92 @@ function filtrarBusqueda() {
     }
 }
 
-function mostrarBusqueda(carrera) {
+function mostrarBusqueda(carrera, preservarBusqueda = false) {
     carreraEnBusqueda = carrera;
     document.getElementById('busquedaResultados').replaceChildren(...carrera.materias.map(crearBotonBusqueda));
-    document.getElementById('buscarMateria').value = '';   // la búsqueda anterior era de otra carrera
+    if (!preservarBusqueda) document.getElementById('buscarMateria').value = '';
     filtrarBusqueda();
     sincronizarMalla();   // marca las que ya estaban elegidas (p. ej. agregadas por clave)
 }
 
-function alCambiarCarreraBusqueda() {
+function carreraSigueSeleccionada(carrera, ciclo) {
+    return document.getElementById('carrera').value === carrera.clave &&
+        document.getElementById('centro').value === carrera.centro &&
+        document.getElementById('ciclo').value === ciclo;
+}
+
+async function cargarMateriasOfertaCarrera(carrera, ciclo) {
+    const claveCache = `${carrera.centro}|${ciclo}|${carrera.clave}`;
+    if (materiasOfertaEnCurso.has(claveCache)) return materiasOfertaEnCurso.get(claveCache);
+
+    const params = new URLSearchParams({
+        centro: carrera.centro,
+        ciclo,
+        carrera: carrera.clave,
+        nombre_carrera: carrera.nombre,
+        _actualizar: Date.now().toString(),
+    });
+    const solicitud = (async () => {
+        const respuesta = await fetch(`/api/carreras/materias?${params.toString()}`, { cache: 'no-store' });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.detail || `HTTP ${respuesta.status}`);
+        return datos.materias || [];
+    })();
+    materiasOfertaEnCurso.set(claveCache, solicitud);
+    try {
+        return await solicitud;
+    } finally {
+        materiasOfertaEnCurso.delete(claveCache);
+    }
+}
+
+async function alCambiarCarreraBusqueda() {
     const select = document.getElementById('carrera');
     const opcion = select.selectedOptions[0];
-    if (!opcion || opcion.dataset.malla) return;   // con malla no hay búsqueda
+    if (!opcion || !select.value) {
+        carreraEnBusqueda = null;
+        document.getElementById('busquedaResultados').replaceChildren();
+        return;
+    }
+    if (opcion.dataset.malla) return;   // con malla no hay búsqueda
     const carrera = carrerasPorClave.get(select.value);
-    if (carrera) mostrarBusqueda(carrera);
+    if (!carrera) return;
+
+    const ciclo = document.getElementById('ciclo').value;
+    if (Array.isArray(carrera.materias) && !carrera.materiasDinamicas) {
+        carrera.ciclo = carrera.ciclo || ciclo;
+        mostrarBusqueda(carrera);
+        return;
+    }
+
+    const preservarBusqueda = carreraEnBusqueda?.clave === carrera.clave &&
+        carreraEnBusqueda?.centro === carrera.centro && carreraEnBusqueda?.ciclo === ciclo;
+    const textoBusqueda = document.getElementById('buscarMateria').value;
+    carreraEnBusqueda = { ...carrera, ciclo };
+    if (!preservarBusqueda) document.getElementById('buscarMateria').value = '';
+    document.getElementById('busquedaResultados').replaceChildren();
+    document.getElementById('busquedaEstado').textContent = `Cargando materias ofertadas de ${carrera.clave} para el ciclo ${ciclo}…`;
+    const actualizar = document.getElementById('actualizarOfertaCarrera');
+    actualizar.disabled = true;
+    actualizar.textContent = 'Consultando SIIAU…';
+    try {
+        carrera.materias = await cargarMateriasOfertaCarrera(carrera, ciclo);
+        carrera.ciclo = ciclo;
+        carrera.materiasCiclo = ciclo;
+        if (carreraSigueSeleccionada(carrera, ciclo)) {
+            if (preservarBusqueda) document.getElementById('buscarMateria').value = textoBusqueda;
+            mostrarBusqueda(carrera, preservarBusqueda);
+        }
+    } catch (error) {
+        console.error('No se pudieron cargar las materias de la carrera:', error);
+        if (carreraSigueSeleccionada(carrera, ciclo)) {
+            carreraEnBusqueda = null;
+            document.getElementById('busquedaEstado').textContent = `No se pudo consultar la oferta de ${carrera.clave}: ${error.message}`;
+        }
+    } finally {
+        actualizar.disabled = false;
+        actualizar.textContent = 'Actualizar oferta y cupos';
+    }
 }
 
 function iniciarBusqueda() {
@@ -88,6 +167,8 @@ function iniciarBusqueda() {
         if (visibles.length === 1 && !materiasSet.has(visibles[0].dataset.clave)) visibles[0].click();
     });
     document.getElementById('carrera').addEventListener('change', alCambiarCarreraBusqueda);
+    document.getElementById('ciclo').addEventListener('change', alCambiarCarreraBusqueda);
+    document.getElementById('actualizarOfertaCarrera').addEventListener('click', alCambiarCarreraBusqueda);
 }
 
 iniciarBusqueda();
