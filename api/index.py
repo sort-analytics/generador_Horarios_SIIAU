@@ -11,7 +11,31 @@ app = FastAPI(title="SIIAU Oferta Académica API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 URL_SIIAU = "https://siiauescolar.siiau.udg.mx/wal/sspseca.consulta_oferta"
-FALLBACK_CENTROS = [{"val": "D", "text": "D - C.U. DE CS. EXACTAS E ING. (CUCEI)"}, {"val": "3", "text": "3 - C. U. DE TLAJOMULCO"}, {"val": "4", "text": "4 - C. U. DE GUADALAJARA"}, {"val": "5", "text": "5 - C.U. DE TLAQUEPAQUE"}, {"val": "6", "text": "6 - C.U. DE CHAPALA"}, {"val": "A", "text": "A - C.U. DE ARTE, ARQ. Y DISEÑO (CUAAD)"}, {"val": "B", "text": "B - C.U. DE CS. BIOLOGICO Y AGR. (CUCBA)"}, {"val": "C", "text": "C - C.U. DE CS. ECONOMICO-ADMVAS. (CUCEA)"}, {"val": "E", "text": "E - C.U. DE CS. DE LA SALUD (CUCS)"}, {"val": "F", "text": "F - C.U. DE CS. SOCIALES Y HUM. (CUCSH)"}, {"val": "G", "text": "G - C.U. DE LOS ALTOS"}, {"val": "H", "text": "H - C.U. DE LA CIENEGA"}, {"val": "I", "text": "I - C.U. DE LA COSTA"}, {"val": "J", "text": "J - C.U. DE LA COSTA SUR"}, {"val": "K", "text": "K - C.U. DEL SUR"}, {"val": "M", "text": "M - C. U. DE LOS VALLES"}, {"val": "N", "text": "N - C.U. DEL NORTE"}, {"val": "O", "text": "O - CUCEI SEDE VALLES"}, {"val": "P", "text": "P - CUCSUR SEDE VALLES"}, {"val": "Q", "text": "Q - CUCEI SEDE NORTE"}, {"val": "U", "text": "U - SISTEMA DE UNIVERSIDAD VIRTUAL (SUV)"}]
+FALLBACK_CENTROS = [
+    {"val": "A", "text": "A - Centro Universitario de Arte, Arquitectura y Diseño (CUAAD)"},
+    {"val": "B", "text": "B - Centro Universitario de Ciencias Biológicas y Agropecuarias (CUCBA)"},
+    {"val": "C", "text": "C - Centro Universitario de Ciencias Económico Administrativas (CUCEA)"},
+    {"val": "D", "text": "D - Centro Universitario de Ciencias Exactas e Ingenierías (CUCEI)"},
+    {"val": "E", "text": "E - Centro Universitario de Ciencias de la Salud (CUCS)"},
+    {"val": "F", "text": "F - Centro Universitario de Ciencias Sociales y Humanidades (CUCSH)"},
+    {"val": "G", "text": "G - Centro Universitario de los Altos (CUALTOS)"},
+    {"val": "6", "text": "6 - Centro Universitario de Chapala (CUCHAPALA)"},
+    {"val": "H", "text": "H - Centro Universitario de la Ciénega (CUCIÉNEGA)"},
+    {"val": "I", "text": "I - Centro Universitario de la Costa (CUCOSTA)"},
+    {"val": "J", "text": "J - Centro Universitario de la Costa Sur (CUCSUR)"},
+    {"val": "4", "text": "4 - Centro Universitario de Guadalajara (CUGDL)"},
+    {"val": "U", "text": "U - Centro Universitario de los Lagos (CULAGOS)"},
+    {"val": "N", "text": "N - Centro Universitario del Norte (CUNORTE)"},
+    {"val": "K", "text": "K - Centro Universitario del Sur (CUSUR)"},
+    {"val": "3", "text": "3 - Centro Universitario de Tlajomulco (CUTLAJOMULCO)"},
+    {"val": "5", "text": "5 - Centro Universitario de Tlaquepaque (CUTLAQUEPAQUE)"},
+    {"val": "Z", "text": "Z - Centro Universitario de Tonalá (CUTONALÁ)"},
+    {"val": "M", "text": "M - Centro Universitario de los Valles (CUVALLES)"},
+    {"val": "O", "text": "O - CUCEI, sede Valles"},
+    {"val": "P", "text": "P - CUCSUR, sede Valles"},
+    {"val": "Q", "text": "Q - CUCEI, sede Norte"},
+    {"val": "X", "text": "X - Sistema de Universidad Virtual"},
+]
 FALLBACK_CICLOS = [{"val": "202620", "text": "202620 - Calendario 26 B"}, {"val": "202710", "text": "202710 - Calendario 27 A"}, {"val": "202680", "text": "202680 - Ciclo de Verano 2026"}, {"val": "202610", "text": "202610 - Calendario 26 A"}, {"val": "202580", "text": "202580 - Ciclo de Verano 2025"}, {"val": "202520", "text": "202520 - Calendario 25 B"}, {"val": "202510", "text": "202510 - Calendario 25 A"}]
 
 def parsear_dias(dias_raw: str) -> List[str]:
