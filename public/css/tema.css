@@ -505,6 +505,18 @@ body.tema-b { position: relative; }
     font-style: italic;
 }
 
+/* Resultados de la búsqueda (carreras sin malla): mismos botones que la malla, en una
+   cuadrícula que se acomoda al ancho. Con alto máximo, para que 80+ materias no empujen
+   "Tu selección" muy abajo; el relleno evita que se corte el contorno de foco. */
+.busqueda-resultados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 0.5rem;
+    max-height: 26rem;
+    overflow-y: auto;
+    padding: 0.4rem;
+}
+
 /* Contador de materias bajo los chips */
 .contador-materias { margin-top: 0.5rem; font-size: 0.8rem; color: var(--texto-suave); }
 /* Pasado el límite: vino y negritas para que no pase desapercibido (contraste 10.2:1). */

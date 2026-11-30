@@ -226,9 +226,10 @@ function actualizarVisibilidadMalla() {
 
     document.getElementById('mallaContenido').hidden = !verMalla;
     document.getElementById('mallaInstrucciones').hidden = !verMalla;
-    document.getElementById('sinMalla').hidden = tieneMalla;   // otro centro ya tiene su propio aviso
-    // Sin malla, la única forma de agregar es por clave: se abre para no tener que buscarlo.
-    if (!tieneMalla) document.getElementById('agregarPorClave').open = true;
+    // Sin malla se muestra la búsqueda en sus materias (js/busqueda.js) y el título lo dice.
+    document.getElementById('busquedaMaterias').hidden = tieneMalla;
+    document.getElementById('mallaTitulo').textContent =
+        tieneMalla ? '1. Toca tus materias en la malla' : '1. Busca tus materias';
 }
 
 // Al cambiar de carrera: si tiene malla se carga su archivo; en todo caso se ajusta qué se ve.

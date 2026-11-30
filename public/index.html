@@ -109,10 +109,16 @@
                             <option value="ICOM" data-malla="icom" selected>Ingeniería en Computación (ICOM)</option>
                         </select>
                     </div>
-                    <!-- Carrera sin malla: por ahora se agrega por clave (lo controla js/malla.js). -->
-                    <p id="sinMalla" hidden class="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg p-3 text-sm" role="status">
-                        Esta carrera todavía no tiene malla en la página: agrega tus materias en "Agrégala por clave".
-                    </p>
+                    <!-- Carrera sin malla: búsqueda en sus materias de la oferta (la llena js/busqueda.js;
+                         js/malla.js decide cuándo se ve). -->
+                    <div id="busquedaMaterias" hidden class="space-y-2">
+                        <label for="buscarMateria" class="block text-sm font-semibold text-gray-700">Busca por nombre o clave</label>
+                        <input type="search" id="buscarMateria" autocomplete="off" placeholder="Ej. cálculo o IB056"
+                               aria-controls="busquedaResultados" aria-describedby="busquedaEstado"
+                               class="w-full min-h-[44px] border rounded-lg px-3 py-2 border-gray-300">
+                        <p id="busquedaEstado" class="text-sm text-gray-600" role="status"></p>
+                        <div id="busquedaResultados" class="busqueda-resultados"></div>
+                    </div>
                     <!-- Leyenda y cuadrícula juntas: se ocultan sin esconder el selector de carrera. -->
                     <div id="mallaContenido" class="space-y-3">
                         <div id="mallaLeyenda" class="malla-leyenda"></div>
@@ -137,7 +143,7 @@
                          (en ese caso js/centro.js lo abre solo). Los ids no cambian, así que el
                          Enter y el pegar del script principal siguen funcionando. -->
                     <details id="agregarPorClave" class="mt-2">
-                        <summary class="cursor-pointer text-sm text-gray-700 py-2">¿Una materia que no está en la malla? <span class="font-semibold underline">Agrégala por clave</span></summary>
+                        <summary class="cursor-pointer text-sm text-gray-700 py-2">¿No la encuentras? <span class="font-semibold underline">Agrégala por clave</span></summary>
                         <label for="materiaInput" class="sr-only">Clave de la materia</label>
                         <div class="flex gap-2 mb-2 mt-2">
                             <input type="text" id="materiaInput" placeholder="Escribe la clave (ej. IL355) y presiona Enter o Agregar" class="flex-1 border rounded-lg px-3 py-2 uppercase font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none border-gray-300">
@@ -240,6 +246,7 @@
     <script src="js/preferencias.js"></script>
     <script src="js/malla.js"></script>
     <script src="js/carreras.js"></script>
+    <script src="js/busqueda.js"></script>
     <script src="js/parches.js"></script>
     <script>
         // Arranca vacío: el alumno elige sus materias (antes venían dos de prueba).
