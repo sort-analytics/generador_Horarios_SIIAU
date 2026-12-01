@@ -192,6 +192,24 @@ body.tema-b {
     color: var(--texto-suave);                     /* 7.6:1 sobre blanco */
 }
 
+/* Botón "Sobre el proyecto" del pie: secundario (contorno marino), para no competir con
+   el botón principal "Generar horarios". */
+.tema-b .tema-boton-pie {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    margin-bottom: 0.75rem;
+    border: 2px solid var(--marino);
+    border-radius: 999px;
+    color: var(--marino);                          /* 11.5:1 sobre blanco */
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.tema-b .tema-boton-pie:hover { background: var(--pildora); }
+.tema-b .tema-boton-pie:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 3px; }
+
 /* En celular las tarjetas pierden algo de relleno para dejar más ancho al contenido. */
 @media (max-width: 640px) {
     .tema-b #malla,
