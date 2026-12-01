@@ -1,0 +1,131 @@
+/* Estilos propios de /aboutproject/. La base del diseño B (fuentes, colores, encabezado,
+   parches, pie) viene de /css/tema.css; aquí solo lo que esta página agrega.
+   Esta página no carga Tailwind, así que listas y tablas parten de los estilos del navegador. */
+
+.tema-b .ap-contenedor {
+    margin: 0 auto;
+    /* 2rem abajo, igual que el "py-8" de la página principal: junto con el relleno del pie
+       deja el texto arriba del lápiz y el birrete (anclados al fondo). Sin él se enciman. */
+    padding: 2rem 1rem 2rem;
+    line-height: 1.55;
+}
+
+/* Índice: píldoras como "Opciones avanzadas" de la página principal. */
+.tema-b .ap-indice {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    /* Más angosto que el contenido (1080 px): a 1200–1366 px las píldoras llegaban a las
+       orillas y quedaban bajo los parches laterales (medido en Edge). */
+    max-width: 820px;
+    margin: 1.5rem auto;
+}
+.tema-b .ap-indice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    background: var(--pildora);
+    color: var(--marino);                 /* 10.2:1 sobre --pildora */
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+.tema-b .ap-indice a:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
+
+/* Tarjetas: las mismas medidas que las secciones de la página principal. */
+.tema-b .ap-tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    padding: 24px;
+    margin-top: 1.5rem;
+    box-shadow: 0 10px 30px rgba(31, 58, 95, 0.08);
+    scroll-margin-top: 1rem;              /* al saltar desde el índice no queda pegado arriba */
+}
+.tema-b .ap-tarjeta h2 { margin: 0 0 0.75rem; font-size: 1.375rem; font-weight: 700; color: var(--texto); }
+.tema-b .ap-tarjeta h3 { margin: 1.25rem 0 0.5rem; font-size: 1.05rem; font-weight: 600; color: var(--texto); }
+.tema-b .ap-tarjeta a { color: var(--marino); }
+.tema-b .ap-tarjeta code { background: #F1F4F8; padding: 0.1rem 0.35rem; border-radius: 6px; font-size: 0.9em; }
+.tema-b .ap-tarjeta li { margin: 0.25rem 0; }
+.tema-b .ap-nota { font-size: 0.85rem; color: var(--texto-suave); }
+.tema-b .ap-error { color: var(--vino); font-weight: 600; }
+.tema-b .ap-lista-columnas { columns: 2 220px; }
+.tema-b .ap-estrategias dt { font-weight: 700; margin-top: 0.75rem; }
+.tema-b .ap-estrategias dd { margin: 0.25rem 0 0 1rem; }
+
+/* ---------- Gráfica ---------- */
+
+.tema-b .ap-grafica { position: relative; margin-top: 1rem; }
+.tema-b .ap-grafica-encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tema-b .ap-grafica-encabezado h3 { margin: 0; }
+
+/* Botones de métrica: el elegido en marino (igual que una materia elegida en la malla). */
+.tema-b .ap-metricas { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tema-b .ap-metricas button {
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--marino);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.tema-b .ap-metricas button[aria-pressed="true"] { background: var(--marino); border-color: var(--marino); color: #fff; }
+.tema-b .ap-metricas button:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
+
+.tema-b .ap-leyenda { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.75rem 0 0.25rem; font-size: 0.85rem; }
+.tema-b .ap-leyenda span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.tema-b .ap-muestra { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 0.4rem; vertical-align: middle; }
+.tema-b .ap-bt { background: #2F64A8; }
+.tema-b .ap-fb { background: #D4A017; }
+
+.tema-b .ap-svg svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tema-b .ap-rejilla { stroke: #E5E7EB; stroke-width: 1; }          /* cuadrícula discreta */
+.tema-b .ap-eje { fill: var(--texto-suave); font-size: 12px; font-family: Inter, sans-serif; }
+.tema-b .ap-eje-chico { font-size: 10.5px; }
+.tema-b .ap-linea { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.tema-b .ap-punto { stroke: #fff; stroke-width: 2; }                 /* anillo para separar puntos que se tocan */
+.tema-b .ap-etiqueta { fill: var(--texto); font-size: 12.5px; font-weight: 600; font-family: Inter, sans-serif; }
+.tema-b .ap-zona { fill: transparent; cursor: crosshair; }
+.tema-b .ap-zona:focus-visible { outline: none; fill: rgba(31, 58, 95, 0.06); }
+
+.tema-b .ap-tooltip {
+    position: absolute;
+    z-index: 2;
+    min-width: 12rem;
+    padding: 0.5rem 0.65rem;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(31, 58, 95, 0.15);
+    font-size: 0.8rem;
+    color: var(--texto);
+    pointer-events: none;                 /* no estorba al mover el mouse */
+}
+.tema-b .ap-tooltip strong { display: block; margin-bottom: 0.25rem; }
+
+/* ---------- Tabla ---------- */
+
+.tema-b .ap-tabla-caja { overflow-x: auto; margin-top: 1.5rem; }   /* en celular la tabla se desplaza en su caja */
+.tema-b .ap-tabla-caja table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+.tema-b .ap-tabla-caja caption { text-align: left; font-weight: 600; margin-bottom: 0.5rem; }
+.tema-b .ap-tabla-caja th,
+.tema-b .ap-tabla-caja td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--borde); text-align: right; white-space: nowrap; }
+.tema-b .ap-tabla-caja thead th { color: var(--texto-suave); font-weight: 600; vertical-align: bottom; white-space: normal; min-width: 6.5rem; }
+.tema-b .ap-tabla-caja tbody th,
+.tema-b .ap-tabla-caja thead th:first-child { text-align: left; }
+.tema-b .ap-tabla-caja td:last-child { text-align: left; white-space: normal; min-width: 9rem; }
+
+/* El enlace del pie se ve como enlace, no como texto suelto. */
+.tema-b .tema-pie a { color: var(--marino); font-weight: 600; }
+
+@media (max-width: 640px) {
+    .tema-b .ap-tarjeta { padding: 16px; }
+    .tema-b .ap-tarjeta h2 { font-size: 1.2rem; }
+}
