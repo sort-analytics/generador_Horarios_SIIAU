@@ -8,7 +8,9 @@
 // La capa es solo decoración: aria-hidden, sin eventos de puntero (css/tema.css) y,
 // si algo falla, la página funciona igual sin parches.
 
-const CARPETA_PARCHES = 'img/parches/';
+// Relativa a ESTE archivo (js/parches.js) y no a la página: así funciona igual en la página
+// principal y en /aboutproject/. document.currentScript solo existe mientras corre el script.
+const CARPETA_PARCHES = new URL('../img/parches/', document.currentScript.src).href;
 // El mockup aprobado mide 1640 px de alto; posiciones.json usa esa referencia.
 const ALTO_MOCKUP = 1640;
 // Los parches del final del mockup (top ≥ 1400 px) se anclan abajo, para que sigan junto

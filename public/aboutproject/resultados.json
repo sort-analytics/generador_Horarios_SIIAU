@@ -1,0 +1,120 @@
+{
+  "generado_con": "scripts/experimentos.py",
+  "fecha": "2026-11-30",
+  "semilla": 42,
+  "repeticiones": 3,
+  "limite_resultados": 50,
+  "entorno": {
+    "python": "3.14.3",
+    "sistema": "Windows 11",
+    "arquitectura": "AMD64",
+    "nucleos": 12
+  },
+  "casos": [
+    {
+      "escenario": "normal",
+      "materias": 3,
+      "secciones_por_materia": 5,
+      "combinaciones_posibles": 125,
+      "horarios_validos": 110,
+      "fuerza_bruta": {
+        "tiempo_ms": 6.2,
+        "nodos_visitados": 156,
+        "combinaciones_revisadas": 125,
+        "comparaciones_de_empalme": 375
+      },
+      "backtracking": {
+        "tiempo_ms": 4.54,
+        "nodos_visitados": 141,
+        "combinaciones_revisadas": 110,
+        "comparaciones_de_empalme": 275,
+        "se_detuvo_en_el_limite": false
+      },
+      "mismos_horarios": true
+    },
+    {
+      "escenario": "normal",
+      "materias": 4,
+      "secciones_por_materia": 6,
+      "combinaciones_posibles": 1296,
+      "horarios_validos": 650,
+      "fuerza_bruta": {
+        "tiempo_ms": 48.18,
+        "nodos_visitados": 1555,
+        "combinaciones_revisadas": 1296,
+        "comparaciones_de_empalme": 6141
+      },
+      "backtracking": {
+        "tiempo_ms": 38.02,
+        "nodos_visitados": 843,
+        "combinaciones_revisadas": 650,
+        "comparaciones_de_empalme": 2843,
+        "se_detuvo_en_el_limite": false
+      },
+      "mismos_horarios": true
+    },
+    {
+      "escenario": "normal",
+      "materias": 5,
+      "secciones_por_materia": 6,
+      "combinaciones_posibles": 7776,
+      "horarios_validos": 2926,
+      "fuerza_bruta": {
+        "tiempo_ms": 329.54,
+        "nodos_visitados": 9331,
+        "combinaciones_revisadas": 7776,
+        "comparaciones_de_empalme": 49559
+      },
+      "backtracking": {
+        "tiempo_ms": 160.88,
+        "nodos_visitados": 3775,
+        "combinaciones_revisadas": 2926,
+        "comparaciones_de_empalme": 17380,
+        "se_detuvo_en_el_limite": false
+      },
+      "mismos_horarios": true
+    },
+    {
+      "escenario": "normal",
+      "materias": 6,
+      "secciones_por_materia": 7,
+      "combinaciones_posibles": 117649,
+      "horarios_validos": 26993,
+      "fuerza_bruta": {
+        "tiempo_ms": 6287.9,
+        "nodos_visitados": 137257,
+        "combinaciones_revisadas": 117649,
+        "comparaciones_de_empalme": 1022351
+      },
+      "backtracking": {
+        "tiempo_ms": 2075.18,
+        "nodos_visitados": 35553,
+        "combinaciones_revisadas": 26993,
+        "comparaciones_de_empalme": 239010,
+        "se_detuvo_en_el_limite": false
+      },
+      "mismos_horarios": true
+    },
+    {
+      "escenario": "sin_horarios",
+      "materias": 6,
+      "secciones_por_materia": 7,
+      "combinaciones_posibles": 117649,
+      "horarios_validos": 117649,
+      "fuerza_bruta": {
+        "tiempo_ms": 1229.08,
+        "nodos_visitados": 137257,
+        "combinaciones_revisadas": 117649,
+        "comparaciones_de_empalme": 1764735
+      },
+      "backtracking": {
+        "tiempo_ms": 829.91,
+        "nodos_visitados": 116668,
+        "combinaciones_revisadas": 100000,
+        "comparaciones_de_empalme": 563893,
+        "se_detuvo_en_el_limite": true
+      },
+      "mismos_horarios": null
+    }
+  ]
+}

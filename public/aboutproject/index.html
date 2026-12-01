@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre el proyecto · Arma tu horario sin empalmes</title>
+    <!-- Mismo diseño B que la página principal: fuentes, tema.css y los parches.
+         Rutas absolutas (/css, /js) para que funcionen con o sin "/" al final de /aboutproject. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Inter:wght@400;500;600;700&family=Alfa+Slab+One&display=swap">
+    <link rel="stylesheet" href="/css/tema.css">
+    <link rel="stylesheet" href="/aboutproject/estilo.css">
+</head>
+<body class="tema-b">
+    <!-- max-w-7xl: reusa de tema.css el ancho de 1080 px y que el contenido vaya sobre los parches. -->
+    <div class="max-w-7xl ap-contenedor">
+        <header>
+            <p class="tema-ceja">Sort-Analytics</p>
+            <h1>Sobre el proyecto</h1>
+            <p>Generador de horarios sin empalmes con la oferta real de SIIAU · Análisis de Algoritmos 2026B</p>
+        </header>
+
+        <nav class="ap-indice" aria-label="Contenido">
+            <a href="/">← Volver al generador</a>
+            <a href="#problema">1. Problema y equipo</a>
+            <a href="#estrategias">2. Estrategias</a>
+            <a href="#metodologia">3. Metodología</a>
+            <a href="#resultados">4. Resultados</a>
+            <a href="#conclusiones">5. Comparación y conclusiones</a>
+            <a href="#enlaces">6. Enlaces</a>
+            <a href="#evidencias">7. Evidencias</a>
+        </nav>
+
+        <main>
+            <!-- 1 -->
+            <section id="problema" class="ap-tarjeta" aria-labelledby="t-problema">
+                <h2 id="t-problema">1. El problema y el equipo</h2>
+                <p>Al inscribirse en SIIAU, los alumnos de CUCEI enfrentan saturación de cupos, <strong>empalmes de horario</strong>
+                    y "tiempos muertos" entre clases. Probar combinaciones a mano toma tiempo y satura los servidores en periodos de inscripción.</p>
+                <p>Contexto (presentación del equipo): la UdeG tiene 155,000 alumnos de nivel universitario y 21,186 admitidos en 2026B;
+                    CUCEI tiene 20,683 alumnos y 2,915 admitidos en 2026B.</p>
+                <p><strong>Modelo:</strong> un árbol de decisiones donde cada nivel es una materia y cada rama una de sus secciones.
+                    Con <em>m</em> materias y <em>n</em> secciones por materia hay <em>n<sup>m</sup></em> combinaciones posibles.</p>
+                <p><strong>Objetivo:</strong> una plataforma web (API + frontend) que genere horarios sin empalmes con datos reales de SIIAU.
+                    No inscribe: entrega los NRC para capturarlos en SIIAU.</p>
+
+                <h3>Equipo Sort-Analytics</h3>
+                <ul class="ap-lista-columnas">
+                    <li>Gutiérrez Medina Aldo Damián</li>
+                    <li>López Olivera Alejandro Esaú</li>
+                    <li>Ramírez Pérez Oscar Emiliano</li>
+                    <li>Rodríguez Hernández Luis Giovanni</li>
+                    <li>Ruiz López Carlos Aarón</li>
+                </ul>
+                <p class="ap-nota">Análisis de Algoritmos, sección 26-B (7:00 a 9:00) · Profesor: López Arce Delgado Jorge Ernesto ·
+                    CUCEI, Universidad de Guadalajara · Ingeniería en Computación.</p>
+            </section>
+
+            <!-- 2 -->
+            <section id="estrategias" class="ap-tarjeta" aria-labelledby="t-estrategias">
+                <h2 id="t-estrategias">2. Estrategias implementadas</h2>
+
+                <h3>Backtracking con poda (la que usa la aplicación)</h3>
+                <p>Está en <code>api/index.py</code>, función <code>generar_combinaciones</code>:</p>
+                <ol>
+                    <li>Filtra las secciones de cada materia por días, horas, profesores excluidos y cupo disponible.</li>
+                    <li>Elige una sección de la primera materia, luego una de la segunda, y así sucesivamente.</li>
+                    <li><code>secciones_se_empalman</code> compara días y rangos de hora con las secciones ya elegidas; si hay choque, <strong>poda</strong> esa rama.</li>
+                    <li>Si ninguna sección sirve, regresa (<em>backtrack</em>) a la materia anterior.</li>
+                    <li>Con todas las materias sin empalmes, <code>puntuar_horario</code> lo califica (menor es mejor):
+                        huecos + amplitud×0.05 + días×25 − profesores deseados×120 − secciones con lugar×5 − mín(cupos, 100)×0.1.</li>
+                    <li>Ordena y devuelve los mejores. Por seguridad se detiene a los 100,000 horarios evaluados o 1,000,000 de nodos visitados.</li>
+                </ol>
+                <p><strong>Complejidad:</strong> en el peor caso O(n<sup>m</sup>) nodos y, con la comparación contra las secciones ya elegidas,
+                    O(n<sup>m</sup>·m). La poda no cambia el peor caso, pero en la práctica corta ramas completas.</p>
+
+                <h3>Fuerza bruta (referencia para comparar)</h3>
+                <p>Genera <strong>todas</strong> las combinaciones (producto cartesiano, una sección por materia) y después descarta las que se empalman.
+                    Siempre recorre las n<sup>m</sup> combinaciones. Se implementó solo para el experimento (<code>scripts/experimentos.py</code>),
+                    con la misma función de empalmes y la misma puntuación que la aplicación.</p>
+            </section>
+
+            <!-- 3 -->
+            <section id="metodologia" class="ap-tarjeta" aria-labelledby="t-metodologia">
+                <h2 id="t-metodologia">3. Metodología experimental</h2>
+                <ul>
+                    <li><strong>Datos:</strong> oferta sintética con el mismo formato que devuelve SIIAU. Secciones de 2 horas, dos días por semana
+                        (lunes y miércoles, o martes y jueves), en bloques de 7:00 a 21:00. Semilla fija (<span data-dato="semilla">…</span>), así que se puede repetir.</li>
+                    <li><strong>Casos:</strong> <span data-dato="tamanos">…</span>, y un peor caso con secciones <strong>sin días ni horas</strong>.</li>
+                    <li><strong>Métricas:</strong>
+                        <ul>
+                            <li><em>Tiempo</em>: mediana de <span data-dato="repeticiones">…</span> corridas, en milisegundos.</li>
+                            <li><em>Comparaciones de empalme</em>: llamadas a <code>secciones_se_empalman</code>. Es el trabajo real y no depende de la máquina.</li>
+                            <li><em>Nodos visitados</em>: nodos del árbol materia por materia. La fuerza bruta recorre el árbol completo (1 + n + … + n<sup>m</sup>).</li>
+                            <li><em>Combinaciones revisadas</em>: horarios completos que cada estrategia llega a evaluar.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Verificación:</strong> en cada caso se comprueba que las dos estrategias encuentren exactamente los mismos horarios.</li>
+                    <li><strong>Por qué no con SIIAU real:</strong> en la aplicación, el tiempo lo domina la red (una consulta a SIIAU por materia),
+                        que cambia en cada intento y no depende del algoritmo. Con datos sintéticos se mide solo la estrategia.</li>
+                    <li><strong>Entorno:</strong> <span data-dato="entorno">…</span>. Los tiempos cambian de una máquina a otra; los conteos no.</li>
+                </ul>
+            </section>
+
+            <!-- 4 -->
+            <section id="resultados" class="ap-tarjeta" aria-labelledby="t-resultados">
+                <h2 id="t-resultados">4. Resultados</h2>
+                <p class="ap-nota">Todo sale de <a href="/aboutproject/resultados.json"><code>resultados.json</code></a>, generado por
+                    <code>scripts/experimentos.py</code> el <span data-dato="fecha">…</span>. Ningún número está escrito a mano.</p>
+                <p id="errorResultados" class="ap-error" hidden role="alert"></p>
+
+                <div class="ap-grafica">
+                    <div class="ap-grafica-encabezado">
+                        <h3 id="tituloGrafica">Tiempo por tamaño del problema</h3>
+                        <div class="ap-metricas" role="group" aria-label="Métrica de la gráfica">
+                            <button type="button" data-metrica="tiempo_ms" aria-pressed="true">Tiempo</button>
+                            <button type="button" data-metrica="comparaciones_de_empalme" aria-pressed="false">Comparaciones</button>
+                            <button type="button" data-metrica="nodos_visitados" aria-pressed="false">Nodos</button>
+                        </div>
+                    </div>
+                    <div class="ap-leyenda" aria-hidden="true">
+                        <span><i class="ap-muestra ap-bt"></i>Backtracking con poda</span>
+                        <span><i class="ap-muestra ap-fb"></i>Fuerza bruta</span>
+                    </div>
+                    <div id="grafica" class="ap-svg"></div>
+                    <div id="tooltip" class="ap-tooltip" hidden></div>
+                    <p class="ap-nota">Escala logarítmica: cada línea de la cuadrícula es 10 veces la anterior. Casos con horarios normales;
+                        el peor caso está en la tabla y en la sección 5.</p>
+                </div>
+
+                <div class="ap-tabla-caja">
+                    <table id="tabla">
+                        <caption>Mediciones por caso (FB = fuerza bruta, BT = backtracking)</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Caso</th>
+                                <th scope="col">Combinaciones posibles</th>
+                                <th scope="col">Horarios válidos</th>
+                                <th scope="col">Tiempo FB (ms)</th>
+                                <th scope="col">Tiempo BT (ms)</th>
+                                <th scope="col">Comparaciones FB</th>
+                                <th scope="col">Comparaciones BT</th>
+                                <th scope="col">Nodos FB</th>
+                                <th scope="col">Nodos BT</th>
+                                <th scope="col">Revisadas BT</th>
+                                <th scope="col">¿Mismos horarios?</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5 -->
+            <section id="conclusiones" class="ap-tarjeta" aria-labelledby="t-conclusiones">
+                <h2 id="t-conclusiones">5. Comparación y conclusiones</h2>
+                <ul id="conclusionesMedidas"><li>Cargando resultados…</li></ul>
+
+                <h3>El peor caso, en vivo: ciclo 202710</h3>
+                <p>En noviembre de 2026, SIIAU publicó la oferta del ciclo 202710 con secciones y profesores, pero <strong>sin días ni horas</strong>.
+                    Sin horas no puede haber empalmes: la poda no corta nada y el backtracking recorre el árbol hasta su límite de seguridad,
+                    dando por "compatibles" horarios que no se pueden comparar. La aplicación ahora lo detecta y ofrece usar el ciclo anterior.</p>
+                <p id="peorCaso">…</p>
+
+                <h3>Estrategias no implementadas</h3>
+                <dl class="ap-estrategias">
+                    <dt>Backtracking con orden MRV (<em>minimum remaining values</em>)</dt>
+                    <dd>Ordenar primero las materias con menos secciones hace que la poda corte antes, sin cambiar el resultado.
+                        Es una mejora posible y barata: <strong>trabajo futuro</strong>.</dd>
+                    <dt>Algoritmo voraz</dt>
+                    <dd>Tomar en cada materia la sección que menos huecos agrega, sin regresar, es muy rápido, pero
+                        <strong>no garantiza encontrar un horario válido</strong>: una elección temprana puede dejar a una materia posterior sin ninguna sección compatible,
+                        aunque sí exista un horario completo.</dd>
+                    <dt>Programación dinámica</dt>
+                    <dd>Necesita subproblemas independientes que se puedan reutilizar. Aquí no los hay: si una sección es válida depende de
+                        <strong>todas</strong> las secciones ya elegidas (cualquiera puede empalmarse con ella), así que el resultado de un subproblema no se puede guardar y reusar.</dd>
+                    <dt>Ramificación y poda (<em>branch and bound</em>)</dt>
+                    <dd>Además de podar por empalme, podaría ramas cuya puntuación ya no pueda mejorar a los mejores horarios encontrados.
+                        Requiere una cota de la puntuación: <strong>trabajo futuro</strong>.</dd>
+                </dl>
+            </section>
+
+            <!-- 6 -->
+            <section id="enlaces" class="ap-tarjeta" aria-labelledby="t-enlaces">
+                <h2 id="t-enlaces">6. Enlaces</h2>
+                <ul>
+                    <li>Repositorio: <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU">github.com/sort-analytics/generador_Horarios_SIIAU</a></li>
+                    <li>Aplicación desplegada: <a href="https://generadorhorariossiiau.vercel.app">generadorhorariossiiau.vercel.app</a></li>
+                    <li>Historial de commits: <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU/commits/main">commits de main</a></li>
+                    <li>Pull requests: <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU/pulls?q=is%3Apr">todos los PR</a></li>
+                </ul>
+            </section>
+
+            <!-- 7 -->
+            <section id="evidencias" class="ap-tarjeta" aria-labelledby="t-evidencias">
+                <h2 id="t-evidencias">7. Evidencias del desarrollo</h2>
+                <ul>
+                    <li>Checkpoint 1 (problema, FODA, backlog T01–T20 y algoritmo base):
+                        <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU/blob/main/CHECKPOINT_1.md"><code>CHECKPOINT_1.md</code></a>.</li>
+                    <li>Pruebas automatizadas del backend:
+                        <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU/blob/main/test_api.py"><code>test_api.py</code></a>.</li>
+                    <li>Pull requests del frontend: malla clicable, ciclo automático y diseño B; carreras de CUCEI con búsqueda.</li>
+                    <li>Validaciones de la malla de ICOM: créditos por semestre y total de 394 contra la malla impresa; claves, nombres y créditos contra el catálogo de SIIAU.</li>
+                    <li>Experimentos de esta página:
+                        <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU/blob/main/scripts/experimentos.py"><code>scripts/experimentos.py</code></a>.</li>
+                    <li>Historial de cambios de todo el equipo: <a href="https://github.com/sort-analytics/generador_Horarios_SIIAU/commits/main">commits</a>.</li>
+                </ul>
+            </section>
+        </main>
+
+        <footer class="tema-pie">Proyecto de Análisis de Algoritmos · Sort-Analytics · <a href="/">Volver al generador</a></footer>
+    </div>
+
+    <script src="/aboutproject/resultados.js"></script>
+    <script src="/js/parches.js"></script>
+</body>
+</html>
